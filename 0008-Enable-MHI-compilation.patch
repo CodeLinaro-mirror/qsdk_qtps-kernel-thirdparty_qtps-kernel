@@ -1,0 +1,333 @@
+From 6d8fa1c5d31f87cfb272833d7e7e09a9005c1791 Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Tue, 7 Jan 2020 12:10:41 +0530
+Subject: [PATCH 08/16] Enable MHI compilation ...
+
+	... and associated build fixes
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ drivers/bus/Kconfig                        | 20 ++++++++++++++++++
+ drivers/bus/Makefile                       |  1 +
+ drivers/bus/mhi/controllers/mhi_arch_qti.c |  6 ++++++
+ drivers/bus/mhi/controllers/mhi_qti.c      | 34 ++++++++++++++++++++++++------
+ drivers/bus/mhi/core/mhi_main.c            | 10 ++++++++-
+ drivers/bus/mhi/devices/mhi_netdev.c       |  8 +++----
+ include/linux/mhi.h                        |  6 +++---
+ include/linux/mod_devicetable.h            | 12 +++++++++++
+ 8 files changed, 83 insertions(+), 14 deletions(-)
+
+diff --git a/drivers/bus/Kconfig b/drivers/bus/Kconfig
+index 685a58e..dd021a6 100644
+--- a/drivers/bus/Kconfig
++++ b/drivers/bus/Kconfig
+@@ -72,6 +72,26 @@ config IMX_WEIM
+ 	  The WEIM(Wireless External Interface Module) works like a bus.
+ 	  You can attach many different devices on it, such as NOR, onenand.
+ 
++config MHI_BUS
++	tristate "Modem Host Interface"
++	help
++	  MHI Host Interface is a communication protocol to be used by the host
++	  to control and communcate with modem over a high speed peripheral bus.
++	  Enabling this module will allow host to communicate with external
++	  devices that support MHI protocol.
++
++config MHI_DEBUG
++	bool "MHI debug support"
++	depends on MHI_BUS
++	help
++	  Say yes here to enable debugging support in the MHI transport
++	  and individual MHI client drivers. This option will impact
++	  throughput as individual MHI packets and state transitions
++	  will be logged.
++
++source "drivers/bus/mhi/controllers/Kconfig"
++source "drivers/bus/mhi/devices/Kconfig"
++
+ config MIPS_CDMM
+ 	bool "MIPS Common Device Memory Map (CDMM) Driver"
+ 	depends on CPU_MIPSR2
+diff --git a/drivers/bus/Makefile b/drivers/bus/Makefile
+index c6cfa6b..5ac16a3 100644
+--- a/drivers/bus/Makefile
++++ b/drivers/bus/Makefile
+@@ -8,6 +8,7 @@ obj-$(CONFIG_ARM_CCN)		+= arm-ccn.o
+ 
+ obj-$(CONFIG_BRCMSTB_GISB_ARB)	+= brcmstb_gisb.o
+ obj-$(CONFIG_IMX_WEIM)		+= imx-weim.o
++obj-$(CONFIG_MHI_BUS)		+= mhi/
+ obj-$(CONFIG_MIPS_CDMM)		+= mips_cdmm.o
+ obj-$(CONFIG_MVEBU_MBUS) 	+= mvebu-mbus.o
+ 
+diff --git a/drivers/bus/mhi/controllers/mhi_arch_qti.c b/drivers/bus/mhi/controllers/mhi_arch_qti.c
+index d380c7f..7d2d6f7 100644
+--- a/drivers/bus/mhi/controllers/mhi_arch_qti.c
++++ b/drivers/bus/mhi/controllers/mhi_arch_qti.c
+@@ -31,6 +31,10 @@ struct mhi_bl_info {
+ 	void *ipc_log;
+ };
+ 
++#if !defined(CONFIG_IPC_LOGGING)
++#define ipc_log_string(...)
++#define ipc_log_context_create(...)	(NULL)
++#endif
+ /* ipc log markings */
+ #define DLOG "Dev->Host: "
+ #define HLOG "Host: "
+@@ -66,7 +70,9 @@ static int mhi_arch_set_bus_request(struct mhi_controller *mhi_cntrl, int index)
+ static void mhi_bl_dl_cb(struct mhi_device *mhi_dev,
+ 			 struct mhi_result *mhi_result)
+ {
++#if defined(CONFIG_IPC_LOGGING)
+ 	struct mhi_bl_info *mhi_bl_info = mhi_device_get_devdata(mhi_dev);
++#endif
+ 	char *buf = mhi_result->buf_addr;
+ 
+ 	/* force a null at last character */
+diff --git a/drivers/bus/mhi/controllers/mhi_qti.c b/drivers/bus/mhi/controllers/mhi_qti.c
+index 78c4436..f9ea321 100644
+--- a/drivers/bus/mhi/controllers/mhi_qti.c
++++ b/drivers/bus/mhi/controllers/mhi_qti.c
+@@ -1,7 +1,9 @@
+ // SPDX-License-Identifier: GPL-2.0-only
+ /* Copyright (c) 2018-2019, The Linux Foundation. All rights reserved.*/
+ 
++#ifndef CONFIG_X86
+ #include <asm/arch_timer.h>
++#endif
+ #include <linux/debugfs.h>
+ #include <linux/delay.h>
+ #include <linux/device.h>
+@@ -36,6 +38,7 @@
+ 
+ struct notifier_block *global_mhi_panic_notifier;
+ 
++#ifndef CONFIG_X86
+ static ssize_t sysfs_show(struct kobject *kobj, struct kobj_attribute *attr,
+ 			  char *buf);
+ static ssize_t sysfs_store(struct kobject *kobj, struct kobj_attribute *attr,
+@@ -59,6 +62,7 @@ static ssize_t sysfs_store(struct kobject *kobj, struct kobj_attribute *attr,
+ 	}
+ 	return count;
+ }
++#endif
+ 
+ struct firmware_info {
+ 	unsigned int dev_id;
+@@ -162,7 +166,7 @@ static int mhi_init_pci_dev(struct mhi_controller *mhi_cntrl)
+ 	}
+ 
+ 	ret = pci_alloc_irq_vectors(pci_dev, mhi_cntrl->msi_required,
+-				    mhi_cntrl->msi_required, PCI_IRQ_NOMSIX);
++				    mhi_cntrl->msi_required, PCI_IRQ_MSI | PCI_IRQ_LEGACY);
+ 	if (IS_ERR_VALUE((ulong)ret) || ret < mhi_cntrl->msi_required) {
+ 		MHI_ERR("Failed to enable MSI, ret:%d\n", ret);
+ 		goto error_req_msi;
+@@ -499,7 +503,11 @@ static void mhi_status_cb(struct mhi_controller *mhi_cntrl,
+ /* capture host SoC XO time in ticks */
+ static u64 mhi_time_get(struct mhi_controller *mhi_cntrl, void *priv)
+ {
++#ifdef CONFIG_X86
++	return ktime_get().tv64;
++#else
+ 	return arch_counter_get_cntvct();
++#endif
+ }
+ 
+ static ssize_t timeout_ms_show(struct device *dev,
+@@ -564,12 +572,19 @@ static struct mhi_controller *mhi_register_controller(struct pci_dev *pci_dev)
+ 	struct mhi_dev *mhi_dev;
+ 	struct device_node *of_node = pci_dev->dev.of_node;
+ 	const struct firmware_info *firmware_info;
++#ifndef CONFIG_X86
+ 	bool use_bb;
++#endif
+ 	u64 addr_win[2];
+-	int ret, i;
+-
+-	if (!of_node)
+-		return ERR_PTR(-ENODEV);
++	int ret = 0, i;
++
++	if (!of_node) {
++#ifdef CONFIG_X86
++		of_node = of_find_node_by_name(NULL, "wifi3");
++		if (!of_node)
++#endif
++			return ERR_PTR(-ENODEV);
++	}
+ 
+ 	mhi_cntrl = mhi_alloc_controller(sizeof(*mhi_dev));
+ 	if (!mhi_cntrl)
+@@ -582,6 +597,7 @@ static struct mhi_controller *mhi_register_controller(struct pci_dev *pci_dev)
+ 	mhi_cntrl->bus = pci_dev->bus->number;
+ 	mhi_cntrl->slot = PCI_SLOT(pci_dev->devfn);
+ 
++#ifndef CONFIG_X86
+ 	use_bb = of_property_read_bool(of_node, "mhi,use-bb");
+ 
+ 	/*
+@@ -598,7 +614,9 @@ static struct mhi_controller *mhi_register_controller(struct pci_dev *pci_dev)
+ 						 addr_win, 2);
+ 		if (ret)
+ 			goto error_register;
+-	} else {
++	} else
++#endif
++	{
+ 		addr_win[0] = memblock_start_of_DRAM();
+ 		addr_win[1] = memblock_end_of_DRAM();
+ 	}
+@@ -735,7 +753,9 @@ int mhi_pci_probe(struct pci_dev *pci_dev,
+ 	u32 slot = PCI_SLOT(pci_dev->devfn);
+ 	struct mhi_dev *mhi_dev;
+ 	int ret;
++#ifndef CONFIG_X86
+ 	bool use_panic_notifier;
++#endif
+ 
+ 	/* see if we already registered */
+ 	mhi_cntrl = mhi_bdf_to_controller(domain, bus, slot, dev_id);
+@@ -767,6 +787,7 @@ int mhi_pci_probe(struct pci_dev *pci_dev,
+ 	pm_runtime_mark_last_busy(&pci_dev->dev);
+ 	pm_runtime_allow(&pci_dev->dev);
+ 
++#ifndef CONFIG_X86
+ 	use_panic_notifier = of_property_read_bool(mhi_cntrl->of_node, "mhi,use-panic-notifer");
+ 
+ 	if (use_panic_notifier) {
+@@ -803,6 +824,7 @@ int mhi_pci_probe(struct pci_dev *pci_dev,
+ 			MHI_ERR("Unable to create mhi sysfs entry\n");
+ 		}
+ 	}
++#endif
+ 
+ 	MHI_LOG("Return successful\n");
+ 
+diff --git a/drivers/bus/mhi/core/mhi_main.c b/drivers/bus/mhi/core/mhi_main.c
+index a395f63..2ffe8e7 100644
+--- a/drivers/bus/mhi/core/mhi_main.c
++++ b/drivers/bus/mhi/core/mhi_main.c
+@@ -2109,7 +2109,11 @@ int mhi_get_remote_time_sync(struct mhi_device *mhi_dev,
+ 	local_irq_disable();
+ 
+ 	*t_host = mhi_cntrl->time_get(mhi_cntrl, mhi_cntrl->priv_data);
++#ifdef CONFIG_X86
++	*t_dev = __raw_readl(mhi_tsync->time_reg);
++#else
+ 	*t_dev = readq_relaxed_no_log(mhi_tsync->time_reg);
++#endif
+ 
+ 	local_irq_enable();
+ 	preempt_enable();
+@@ -2194,7 +2198,11 @@ int mhi_get_remote_time(struct mhi_device *mhi_dev,
+ 
+ 	tsync_node->local_time =
+ 		mhi_cntrl->time_get(mhi_cntrl, mhi_cntrl->priv_data);
++#ifdef CONFIG_X86
++	__raw_writel(tsync_node->sequence, mhi_tsync->db);
++#else
+ 	writel_relaxed_no_log(tsync_node->sequence, mhi_tsync->db);
++#endif
+ 	/* write must go thru immediately */
+ 	wmb();
+ 
+@@ -2223,7 +2231,7 @@ void mhi_debug_reg_dump(struct mhi_controller *mhi_cntrl)
+ 	enum mhi_dev_state state;
+ 	enum mhi_ee ee;
+ 	int i, ret;
+-	u32 val;
++	u32 val = 0;
+ 	void __iomem *mhi_base = mhi_cntrl->regs;
+ 	void __iomem *bhi_base = mhi_cntrl->bhi;
+ 	void __iomem *bhie_base = mhi_cntrl->bhie;
+diff --git a/drivers/bus/mhi/devices/mhi_netdev.c b/drivers/bus/mhi/devices/mhi_netdev.c
+index 09545aa..58c1b02 100644
+--- a/drivers/bus/mhi/devices/mhi_netdev.c
++++ b/drivers/bus/mhi/devices/mhi_netdev.c
+@@ -241,7 +241,7 @@ static void mhi_netdev_queue(struct mhi_netdev *mhi_netdev)
+ 			cur_index = (cur_index + 1) & pool_size;
+ 
+ 			/* page == 1 idle, buffer is free to reclaim */
+-			if (atomic_read(&mhi_buf->page->_count) == 1) {
++			if (atomic_read(&mhi_buf->page->_refcount) == 1) {
+ 				netbuf = tmp;
+ 				break;
+ 			}
+@@ -254,7 +254,7 @@ static void mhi_netdev_queue(struct mhi_netdev *mhi_netdev)
+ 		/* increment reference count so when network stack is done
+ 		 * with buffer, the buffer won't be freed
+ 		 */
+-		atomic_inc(&mhi_buf->page->_count);
++		atomic_inc(&mhi_buf->page->_refcount);
+ 		dma_sync_single_for_device(dev, mhi_buf->dma_addr, mhi_buf->len,
+ 					   DMA_FROM_DEVICE);
+ 		ret = mhi_queue_transfer(mhi_dev, DMA_FROM_DEVICE, mhi_buf,
+@@ -263,7 +263,7 @@ static void mhi_netdev_queue(struct mhi_netdev *mhi_netdev)
+ 			MSG_ERR("Failed to queue buffer, ret:%d\n", ret);
+ 			netbuf->unmap(dev, mhi_buf->dma_addr, mhi_buf->len,
+ 				      DMA_FROM_DEVICE);
+-			atomic_dec(&mhi_buf->page->_count);
++			atomic_dec(&mhi_buf->page->_refcount);
+ 			return;
+ 		}
+ 		mhi_netdev->current_index = cur_index;
+@@ -756,7 +756,7 @@ static void mhi_netdev_create_debugfs_dir(void)
+ 
+ #else
+ 
+-static void mhi_netdev_create_debugfs(struct mhi_netdev_private *mhi_netdev)
++static void mhi_netdev_create_debugfs(struct mhi_netdev *mhi_netdev)
+ {
+ }
+ 
+diff --git a/include/linux/mhi.h b/include/linux/mhi.h
+index dcda840..d20bc54 100644
+--- a/include/linux/mhi.h
++++ b/include/linux/mhi.h
+@@ -662,8 +662,8 @@ static inline bool mhi_is_active(struct mhi_device *mhi_dev)
+ #ifdef CONFIG_MHI_DEBUG
+ 
+ #define MHI_VERB(fmt, ...) do { \
+-		if (mhi_cntrl->klog_lvl <= MHI_MSG_VERBOSE) \
+-			pr_dbg("[D][%s] " fmt, __func__, ##__VA_ARGS__);\
++		if (mhi_cntrl->klog_lvl <= MHI_MSG_LVL_VERBOSE) \
++			pr_debug("[D][%s] " fmt, __func__, ##__VA_ARGS__);\
+ } while (0)
+ 
+ #else
+@@ -673,7 +673,7 @@ static inline bool mhi_is_active(struct mhi_device *mhi_dev)
+ #endif
+ 
+ #define MHI_LOG(fmt, ...) do {	\
+-		if (mhi_cntrl->klog_lvl <= MHI_MSG_INFO) \
++		if (mhi_cntrl->klog_lvl <= MHI_MSG_LVL_INFO) \
+ 			pr_info("[I][%s] " fmt, __func__, ##__VA_ARGS__);\
+ } while (0)
+ 
+diff --git a/include/linux/mod_devicetable.h b/include/linux/mod_devicetable.h
+index ed84c07..20d8076 100644
+--- a/include/linux/mod_devicetable.h
++++ b/include/linux/mod_devicetable.h
+@@ -672,5 +672,17 @@ struct fsl_mc_device_id {
+ 	const char obj_type[16];
+ };
+ 
++#define MHI_NAME_SIZE 32
++
++/**
++ * struct mhi_device_id - MHI device identification
++ * @chan: MHI channel name
++ * @driver_data: driver data;
++ */
++
++struct mhi_device_id {
++	const char chan[MHI_NAME_SIZE];
++	kernel_ulong_t driver_data;
++};
+ 
+ #endif /* LINUX_MOD_DEVICETABLE_H */
+-- 
+1.9.1
+

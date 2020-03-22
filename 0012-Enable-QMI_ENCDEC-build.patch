@@ -1,0 +1,44 @@
+From 8f8ec589fd06c09a8e0703404e23672d73bbb715 Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Tue, 7 Jan 2020 12:44:20 +0530
+Subject: [PATCH 12/16] Enable QMI_ENCDEC build
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ lib/Kconfig  | 9 +++++++++
+ lib/Makefile | 1 +
+ 2 files changed, 10 insertions(+)
+
+diff --git a/lib/Kconfig b/lib/Kconfig
+index 260a80e..9ea9341 100644
+--- a/lib/Kconfig
++++ b/lib/Kconfig
+@@ -550,4 +550,13 @@ config STACKDEPOT
+ config SBITMAP
+ 	bool
+ 
++config QMI_ENCDEC
++	bool "QMI Encode/Decode Library"
++	help
++	 Library to encode & decode QMI messages from within
++	 the kernel. The kernel drivers encode the C structure into
++	 QMI message wire format and then send it over a transport.
++	 The kernel drivers receive the QMI message over a transport
++	 and then decode it into a C structure.
++
+ endmenu
+diff --git a/lib/Makefile b/lib/Makefile
+index 50144a3..d8e2143d 100644
+--- a/lib/Makefile
++++ b/lib/Makefile
+@@ -225,6 +225,7 @@ quiet_cmd_build_OID_registry = GEN     $@
+ clean-files	+= oid_registry_data.c
+ 
+ obj-$(CONFIG_UCS2_STRING) += ucs2_string.o
++obj-$(CONFIG_QMI_ENCDEC) += qmi_encdec.o
+ obj-$(CONFIG_UBSAN) += ubsan.o
+ 
+ UBSAN_SANITIZE_ubsan.o := n
+-- 
+1.9.1
+

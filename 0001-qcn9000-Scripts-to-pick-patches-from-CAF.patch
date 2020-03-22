@@ -1,0 +1,531 @@
+From e8b3edadcaaf6997b159062566044696946e9600 Mon Sep 17 00:00:00 2001
+From: Gokul Sriram Palanisamy <gokulsri@codeaurora.org>
+Date: Thu, 19 Mar 2020 16:03:00 +0530
+Subject: [PATCH] qcn9000: Scripts to pick patches from CAF
+
+These scripts can be used in the given order
+to pick and applies patches from CAF and apply
+
+Signed-off-by: Gokul Sriram Palanisamy <gokulsri@codeaurora.org>
+---
+ 0001_puma_bus_mhi_commit_list.sh   | 118 ++++++++++++++++++++++++++++++++++++
+ 0002_puma_qrtr_commit_list_1.sh    |  54 +++++++++++++++++
+ 0003_puma_qrtr_commit_list_2.sh    |  45 ++++++++++++++
+ 0004_puma_qmi_commit_list.sh       |  26 ++++++++
+ 0005_puma_headers_commit_list.sh   |  33 ++++++++++
+ 0006_puma_cnss2_commit_list.sh     | 119 +++++++++++++++++++++++++++++++++++++
+ 0007_puma_subsystem_commit_list.sh |  41 +++++++++++++
+ 0008_puma_qrtr_commit_list_3.sh    |  16 +++++
+ 8 files changed, 452 insertions(+)
+ create mode 100755 0001_puma_bus_mhi_commit_list.sh
+ create mode 100755 0002_puma_qrtr_commit_list_1.sh
+ create mode 100755 0003_puma_qrtr_commit_list_2.sh
+ create mode 100755 0004_puma_qmi_commit_list.sh
+ create mode 100755 0005_puma_headers_commit_list.sh
+ create mode 100755 0006_puma_cnss2_commit_list.sh
+ create mode 100755 0007_puma_subsystem_commit_list.sh
+ create mode 100755 0008_puma_qrtr_commit_list_3.sh
+
+diff --git a/0001_puma_bus_mhi_commit_list.sh b/0001_puma_bus_mhi_commit_list.sh
+new file mode 100755
+index 0000000..f7865e2
+--- /dev/null
++++ b/0001_puma_bus_mhi_commit_list.sh
+@@ -0,0 +1,118 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_bus_mhi
++mkdir patches_bus_mhi
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6b00a2be368d36ba8f93c9da43f2a9b6d01baa9c -O patches_bus_mhi/0001_6b00a2be368d36ba8f93c9da43f2a9b6d01baa9c.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d8c2e573070968037a23aafad31556faaba5e8b2 -O patches_bus_mhi/0002_d8c2e573070968037a23aafad31556faaba5e8b2.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=08b036b470b1e259e77b342973a1f9c0aa980c8d -O patches_bus_mhi/0003_08b036b470b1e259e77b342973a1f9c0aa980c8d.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9d8447b3ec34bd61b43f8847ded6408b734b5750 -O patches_bus_mhi/0004_9d8447b3ec34bd61b43f8847ded6408b734b5750.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=267f693c2a6f13c49b3f1fdacef22ce34a546fe6 -O patches_bus_mhi/0005_267f693c2a6f13c49b3f1fdacef22ce34a546fe6.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7be6a2d424d69b6ac2a18ca4511454b404b372fb -O patches_bus_mhi/0006_7be6a2d424d69b6ac2a18ca4511454b404b372fb.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=79cc695ec8b0d43acf64c948034355f5ad958b02 -O patches_bus_mhi/0007_79cc695ec8b0d43acf64c948034355f5ad958b02.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d87e1b9e53783777cd77236d4ec2721a80e052a5 -O patches_bus_mhi/0008_d87e1b9e53783777cd77236d4ec2721a80e052a5.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2d2d3bd46b889657a718afd41a056c047f4a9802 -O patches_bus_mhi/0009_2d2d3bd46b889657a718afd41a056c047f4a9802.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e9616c4d6d78b3a7ec89adc163716879562d30ed -O patches_bus_mhi/0010_e9616c4d6d78b3a7ec89adc163716879562d30ed.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=dcba9b1c3511365f0dbe4b8f3a86da5281273180 -O patches_bus_mhi/0011_dcba9b1c3511365f0dbe4b8f3a86da5281273180.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4bf63f98f1c0d4e7d7a30d2a37ff1c3971c92090 -O patches_bus_mhi/0012_4bf63f98f1c0d4e7d7a30d2a37ff1c3971c92090.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=b26bd99d42cf5c7bfd102660df9ff043281f07b3 -O patches_bus_mhi/0013_b26bd99d42cf5c7bfd102660df9ff043281f07b3.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=534e0cd298d15ab28916c87734ee4d8bd79c3b1f -O patches_bus_mhi/0014_534e0cd298d15ab28916c87734ee4d8bd79c3b1f.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=76fecb2e30cf4b983af52eca3a768bcbfef62a58 -O patches_bus_mhi/0015_76fecb2e30cf4b983af52eca3a768bcbfef62a58.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=3b157aaf411c1663162aed3cf21e9a2979de27c8 -O patches_bus_mhi/0016_3b157aaf411c1663162aed3cf21e9a2979de27c8.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f1a5afede9a8d122943c95815c976987483d5377 -O patches_bus_mhi/0017_f1a5afede9a8d122943c95815c976987483d5377.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=32f5b48d6293be6377762856f3896463cf2a7cd0 -O patches_bus_mhi/0018_32f5b48d6293be6377762856f3896463cf2a7cd0.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=63aa09534e84344a35b69c653e81e8716dc3bd2f -O patches_bus_mhi/0019_63aa09534e84344a35b69c653e81e8716dc3bd2f.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=574f76aaa8d378a61e2de92cbbf66efeade33c2e -O patches_bus_mhi/0020_574f76aaa8d378a61e2de92cbbf66efeade33c2e.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=619bbac5f25544a734ff357057613e008acac4e5 -O patches_bus_mhi/0021_619bbac5f25544a734ff357057613e008acac4e5.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=8e51b76605b0e8c6ca2e49607301f9431a0a3aa5 -O patches_bus_mhi/0022_8e51b76605b0e8c6ca2e49607301f9431a0a3aa5.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a3830e6abe895605d9f3eb1de3595e0237f47fa8 -O patches_bus_mhi/0023_a3830e6abe895605d9f3eb1de3595e0237f47fa8.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=038ea384ea6af798a32e86e05699bee23916e73d -O patches_bus_mhi/0024_038ea384ea6af798a32e86e05699bee23916e73d.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=030a1973c8d663635bfae7cea3a2ba24338da2df -O patches_bus_mhi/0025_030a1973c8d663635bfae7cea3a2ba24338da2df.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=02aee0954a3360d7868c4f7caf0f2ec5cdb20d0e -O patches_bus_mhi/0026_02aee0954a3360d7868c4f7caf0f2ec5cdb20d0e.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=dacbe3dd233fe33c00ba1e3bc544cb829f80737c -O patches_bus_mhi/0027_dacbe3dd233fe33c00ba1e3bc544cb829f80737c.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1b623306e396222926ff84c8ab6e9e8c84b24e77 -O patches_bus_mhi/0028_1b623306e396222926ff84c8ab6e9e8c84b24e77.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d2bf2dc85e9d02c4af9a29d248e725eca6b57517 -O patches_bus_mhi/0029_d2bf2dc85e9d02c4af9a29d248e725eca6b57517.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a8a108588c88560e86a354506bcc02c5560a5ef1 -O patches_bus_mhi/0030_a8a108588c88560e86a354506bcc02c5560a5ef1.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9d5732edbc2637a2cea3ec87efdddc8b9dedeaae -O patches_bus_mhi/0031_9d5732edbc2637a2cea3ec87efdddc8b9dedeaae.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=edd1cebe317aa300843deddbee0f233bfa9d64ab -O patches_bus_mhi/0032_edd1cebe317aa300843deddbee0f233bfa9d64ab.patch
++
++# Not available in CAF yet (As on 3/17/2020)
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d646787de5ddb589d1f8c66f69d8e0898c5f58ac -O patches_bus_mhi/0033_d646787de5ddb589d1f8c66f69d8e0898c5f58ac.patch
++
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a9e2f7cb49a74d42ee035cf2ac865311f398a530 -O patches_bus_mhi/0034_a9e2f7cb49a74d42ee035cf2ac865311f398a530.patch
++
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=b9185ec60b4622fd42cc1b393766d502e039cb04 -O patches_bus_mhi/0035_b9185ec60b4622fd42cc1b393766d502e039cb04.patch
++
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=ccd1b3a5e1c93a774a55964b9e1774f53ae05355 -O patches_bus_mhi/0036_ccd1b3a5e1c93a774a55964b9e1774f53ae05355.patch
++
++# Apply all the above patches
++git am patches_bus_mhi/0001_6b00a2be368d36ba8f93c9da43f2a9b6d01baa9c.patch --exclude=include/linux/mod_devicetable.h --exclude=drivers/bus/Makefile
++git am patches_bus_mhi/0002_d8c2e573070968037a23aafad31556faaba5e8b2.patch
++git am patches_bus_mhi/0003_08b036b470b1e259e77b342973a1f9c0aa980c8d.patch
++git am patches_bus_mhi/0004_9d8447b3ec34bd61b43f8847ded6408b734b5750.patch
++git am patches_bus_mhi/0005_267f693c2a6f13c49b3f1fdacef22ce34a546fe6.patch
++git am patches_bus_mhi/0006_7be6a2d424d69b6ac2a18ca4511454b404b372fb.patch
++git am patches_bus_mhi/0007_79cc695ec8b0d43acf64c948034355f5ad958b02.patch
++git am patches_bus_mhi/0008_d87e1b9e53783777cd77236d4ec2721a80e052a5.patch
++git am patches_bus_mhi/0009_2d2d3bd46b889657a718afd41a056c047f4a9802.patch --exclude=net/qrtr/qrtr.c
++git am patches_bus_mhi/0010_e9616c4d6d78b3a7ec89adc163716879562d30ed.patch --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk01.c5.dts
++git am patches_bus_mhi/0011_dcba9b1c3511365f0dbe4b8f3a86da5281273180.patch
++git am patches_bus_mhi/0012_4bf63f98f1c0d4e7d7a30d2a37ff1c3971c92090.patch
++git am patches_bus_mhi/0013_b26bd99d42cf5c7bfd102660df9ff043281f07b3.patch
++git am patches_bus_mhi/0014_534e0cd298d15ab28916c87734ee4d8bd79c3b1f.patch
++git am patches_bus_mhi/0015_76fecb2e30cf4b983af52eca3a768bcbfef62a58.patch --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk01.c5.dts
++git am patches_bus_mhi/0016_3b157aaf411c1663162aed3cf21e9a2979de27c8.patch --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk10.c2.dts --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk10.dts --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-soc.dtsi
++git am patches_bus_mhi/0017_f1a5afede9a8d122943c95815c976987483d5377.patch --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk01.c5.dts --exclude=drivers/watchdog/qcom-wdt.c
++git am patches_bus_mhi/0018_32f5b48d6293be6377762856f3896463cf2a7cd0.patch
++git am patches_bus_mhi/0019_63aa09534e84344a35b69c653e81e8716dc3bd2f.patch
++git am patches_bus_mhi/0020_574f76aaa8d378a61e2de92cbbf66efeade33c2e.patch
++git am patches_bus_mhi/0021_619bbac5f25544a734ff357057613e008acac4e5.patch --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk01.c5.dts
++git am patches_bus_mhi/0022_8e51b76605b0e8c6ca2e49607301f9431a0a3aa5.patch
++git am patches_bus_mhi/0023_a3830e6abe895605d9f3eb1de3595e0237f47fa8.patch
++git am patches_bus_mhi/0024_038ea384ea6af798a32e86e05699bee23916e73d.patch
++git am patches_bus_mhi/0025_030a1973c8d663635bfae7cea3a2ba24338da2df.patch
++git am patches_bus_mhi/0026_02aee0954a3360d7868c4f7caf0f2ec5cdb20d0e.patch
++git am patches_bus_mhi/0027_dacbe3dd233fe33c00ba1e3bc544cb829f80737c.patch
++git am patches_bus_mhi/0028_1b623306e396222926ff84c8ab6e9e8c84b24e77.patch
++git am patches_bus_mhi/0029_d2bf2dc85e9d02c4af9a29d248e725eca6b57517.patch --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk10.c2.dts --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-hk10.dts --exclude=arch/arm64/boot/dts/qcom/qcom-ipq807x-soc.dtsi
++git am patches_bus_mhi/0030_a8a108588c88560e86a354506bcc02c5560a5ef1.patch
++git am patches_bus_mhi/0031_9d5732edbc2637a2cea3ec87efdddc8b9dedeaae.patch
++git am patches_bus_mhi/0032_edd1cebe317aa300843deddbee0f233bfa9d64ab.patch
++
++# Not available in CAF yet (As on 3/17/2020)
++# git am patches_bus_mhi/0033_d646787de5ddb589d1f8c66f69d8e0898c5f58ac.patch
++# git am patches_bus_mhi/0034_a9e2f7cb49a74d42ee035cf2ac865311f398a530.patch
++# git am patches_bus_mhi/0035_b9185ec60b4622fd42cc1b393766d502e039cb04.patch
++# git am patches_bus_mhi/0036_ccd1b3a5e1c93a774a55964b9e1774f53ae05355.patch
+diff --git a/0002_puma_qrtr_commit_list_1.sh b/0002_puma_qrtr_commit_list_1.sh
+new file mode 100755
+index 0000000..6284be4
+--- /dev/null
++++ b/0002_puma_qrtr_commit_list_1.sh
+@@ -0,0 +1,54 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_qrtr_1
++mkdir patches_qrtr_1
++# Patches that already exists in puma linux source: 1 to 6, 32, 39
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=bdabad3e363d825ddf9679dd431cca0b2c30f881 -O patches_qrtr_1/0001_bdabad3e363d825ddf9679dd431cca0b2c30f881.patch && echo "Done 0001"
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=f79a917e69e1f5cd86e864b67f06147f1b0340f4 -O patches_qrtr_1/0002_f79a917e69e1f5cd86e864b67f06147f1b0340f4.patch && echo "Done 0002"
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=a986a05de95b730fd6a00b2b2f82a06d917fd6a2 -O patches_qrtr_1/0003_a986a05de95b730fd6a00b2b2f82a06d917fd6a2.patch && echo "Done 0003"
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=08a6ee5807711c4dfa0726e315864a408aa6c13c -O patches_qrtr_1/0004_08a6ee5807711c4dfa0726e315864a408aa6c13c.patch && echo "Done 0004"
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=3512a1ad56174308a9fd3e10f4b1e3e152e9ec01 -O patches_qrtr_1/0005_3512a1ad56174308a9fd3e10f4b1e3e152e9ec01.patch && echo "Done 0005"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=5052de8deff5619a9b7071f00084fd0264b58e17 -O patches_qrtr_1/0006_5052de8deff5619a9b7071f00084fd0264b58e17.patch && echo "Done 0006"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=fceb6435e85298f747fee938415057af837f5a8a -O patches_qrtr_1/0007_fceb6435e85298f747fee938415057af837f5a8a.patch && echo "Done 0007"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=c21ef3e343ae916ad3cfd4dc6ef6791c1f80a010 -O patches_qrtr_1/0008_c21ef3e343ae916ad3cfd4dc6ef6791c1f80a010.patch && echo "Done 0008"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=6f60f438108c66988c944894e5f673ab5d04fbc1 -O patches_qrtr_1/0009_6f60f438108c66988c944894e5f673ab5d04fbc1.patch && echo "Done 0009"
++# Same as above: wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=fb796707d7a6c9b24fdf80b9b4f24fa5ffcf0ec5 -O patches_qrtr_1/0010_fb796707d7a6c9b24fdf80b9b4f24fa5ffcf0ec5.patch  && echo "Done 0010"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=64f9eca06415dc820ff8a2263f846dc8199adb50 -O patches_qrtr_1/0011_64f9eca06415dc820ff8a2263f846dc8199adb50.patch && echo "Done 0011"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=8acc8ee465e69ed47bc9cde8d271a1189648d762 -O patches_qrtr_1/0012_8acc8ee465e69ed47bc9cde8d271a1189648d762.patch && echo "Done 0012"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=1784473b242585f407d3e75654d5b06f462a355b -O patches_qrtr_1/0013_1784473b242585f407d3e75654d5b06f462a355b.patch && echo "Done 0013"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=b24844b1b537c34e3069c4bcfb448a5a05c9e0dc -O patches_qrtr_1/0014_b24844b1b537c34e3069c4bcfb448a5a05c9e0dc.patch && echo "Done 0014"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=b080db585384b9f037e015c0c28d1ad33be41dfc -O patches_qrtr_1/0015_b080db585384b9f037e015c0c28d1ad33be41dfc.patch && echo "Done 0015"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=59ae1d127ac0ae404baf414c434ba2651b793f46 -O patches_qrtr_1/0016_59ae1d127ac0ae404baf414c434ba2651b793f46.patch && echo "Done 0016"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=4df864c1d9afb46e2461a9f808d9f11a42d31bad -O patches_qrtr_1/0017_4df864c1d9afb46e2461a9f808d9f11a42d31bad.patch && echo "Done 0017"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=b97bac64a589d0158cf866e8995e831030f68f4f -O patches_qrtr_1/0018_b97bac64a589d0158cf866e8995e831030f68f4f.patch && echo "Done 0018"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=ae85bfa87821b9fa60bf846c09a6a0056d87cdb2 -O patches_qrtr_1/0019_ae85bfa87821b9fa60bf846c09a6a0056d87cdb2.patch && echo "Done 0019"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=28978713c51b0a70acf748f76f9d6d2d20dcf980 -O patches_qrtr_1/0020_28978713c51b0a70acf748f76f9d6d2d20dcf980.patch && echo "Done 0020"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=da7653f0faabbe45eb2d3fd6e4b400fe003e81ae -O patches_qrtr_1/0021_da7653f0faabbe45eb2d3fd6e4b400fe003e81ae.patch && echo "Done 0021"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=e7044482c8ac5081f4775063995647787d5082a4 -O patches_qrtr_1/0022_e7044482c8ac5081f4775063995647787d5082a4.patch && echo "Done 0022"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=1a7959c76641674991ba3a49f25432f1e105391e -O patches_qrtr_1/0023_1a7959c76641674991ba3a49f25432f1e105391e.patch && echo "Done 0023"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=f507a9b6e63b9f41b61d199c36ae046d17b5fe4b -O patches_qrtr_1/0024_f507a9b6e63b9f41b61d199c36ae046d17b5fe4b.patch && echo "Done 0024"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=194ccc88297ae78d0803adad83c6dcc369787c9e -O patches_qrtr_1/0025_194ccc88297ae78d0803adad83c6dcc369787c9e.patch && echo "Done 0025"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=b24413180f5600bcb3bb70fbed5cf186b60864bd -O patches_qrtr_1/0026_b24413180f5600bcb3bb70fbed5cf186b60864bd.patch && echo "Done 0026"
++# Same as above patch 0026: wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=2a171788ba7bb61995e98e8163204fc7880f63b2 -O patches_qrtr_1/0027_2a171788ba7bb61995e98e8163204fc7880f63b2.patch  && echo "Done 0027"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=b7e732fa3171318418524b776b841b4024933b2b -O patches_qrtr_1/0028_b7e732fa3171318418524b776b841b4024933b2b.patch  && echo "Done 0028"
++# Same as above patch 0028: wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=4dc6758d7824a6d25717ccceefc488cafdb07210 -O patches_qrtr_1/0029_4dc6758d7824a6d25717ccceefc488cafdb07210.patch  && echo "Done 0029"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=c1c502b511503ee5de55382744859b622411f32b -O patches_qrtr_1/0030_c1c502b511503ee5de55382744859b622411f32b.patch && echo "Done 0030"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=9b2c45d479d0fb8647c9e83359df69162b5fbe5f -O patches_qrtr_1/0031_9b2c45d479d0fb8647c9e83359df69162b5fbe5f.patch && echo "Done 0031"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=c77f5fbbefc04612755117775e8555c2a7006cac -O patches_qrtr_1/0032_c77f5fbbefc04612755117775e8555c2a7006cac.patch && echo "Done 0032"
++# duplicate of 9df8e11bbdeba9fe792b76658f5edcfddbb30882: wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=0f3e9c97eb5a97972b0c0076a5cc01bb142f8e70 -O patches_qrtr_1/0033_0f3e9c97eb5a97972b0c0076a5cc01bb142f8e70.patch && echo "Done 0033"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=77ac725e0c5b27c925e514b999cd46d01eedafd1 -O patches_qrtr_1/0034_77ac725e0c5b27c925e514b999cd46d01eedafd1.patch && echo "Done 0034"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=28fb4e59a47d7f1f0c7a26d2ed3a671c26158536 -O patches_qrtr_1/0035_28fb4e59a47d7f1f0c7a26d2ed3a671c26158536.patch && echo "Done 0035"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=db5051ead64a987e863f71a770351a75be542b15 -O patches_qrtr_1/0036_db5051ead64a987e863f71a770351a75be542b15.patch && echo "Done 0036"
++# same as above patch: wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=1c8c5a9d38f607c0b6fd12c91cbe1a4418762a21 -O patches_qrtr_1/0037_1c8c5a9d38f607c0b6fd12c91cbe1a4418762a21.patch && echo "Done 0037"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=a11e1d432b51f63ba698d044441284a661f01144 -O patches_qrtr_1/0038_a11e1d432b51f63ba698d044441284a661f01144.patch && echo "Done 0038"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=fdf5fd3975666804118e62c69de25dc85cc0909c -O patches_qrtr_1/0039_fdf5fd3975666804118e62c69de25dc85cc0909c.patch && echo "Done 0039"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=d27e77a3de2866b0a772803fd03cd667b5ff8a9a -O patches_qrtr_1/0040_d27e77a3de2866b0a772803fd03cd667b5ff8a9a.patch && echo "Done 0040"
++
++# Revert top two commits to avoid conflict for patch 0006
++git revert 865c4f9a0c336c1d24d09f1d792e1060b1b6e850 --no-edit
++git revert 9df8e11bbdeba9fe792b76658f5edcfddbb30882 --no-edit
++
++# Apply all the above patches
++git am patches_qrtr_1/* --exclude=net/qrtr/smd.c
+diff --git a/0003_puma_qrtr_commit_list_2.sh b/0003_puma_qrtr_commit_list_2.sh
+new file mode 100755
+index 0000000..a393c9a
+--- /dev/null
++++ b/0003_puma_qrtr_commit_list_2.sh
+@@ -0,0 +1,45 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_qrtr_2
++mkdir patches_qrtr_2
++
++# Below snapshot change 0001 is covered in patches_qrtr_1
++# wget https://source.codeau:rora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=2f0763c5261e7eed76b866c4927ad5382fa49d03 -O patches_qrtr_2/0001_2f0763c5261e7eed76b866c4927ad5382fa49d03.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=0cae0420781d9eb520eb113fecfb7e5090cb3200 -O patches_qrtr_2/0002_0cae0420781d9eb520eb113fecfb7e5090cb3200.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=0651b1526837f0fded33e37d9e68e5c4bd4461a9 -O patches_qrtr_2/0003_0651b1526837f0fded33e37d9e68e5c4bd4461a9.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=5943143841bd772619033481faf944f3574bdee2 -O patches_qrtr_2/0004_5943143841bd772619033481faf944f3574bdee2.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=8414c5403af1d24b931353df487b3251adacc8bf -O patches_qrtr_2/0005_8414c5403af1d24b931353df487b3251adacc8bf.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=e26600c1735b85fd681e3cde2cdb42873afb79e5 -O patches_qrtr_2/0006_e26600c1735b85fd681e3cde2cdb42873afb79e5.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=d66202ee9856c1d101271d1f118cfb27b0640037 -O patches_qrtr_2/0007_d66202ee9856c1d101271d1f118cfb27b0640037.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=df81673e68b2bfdb25a64e71835d0fde7236c9a8 -O patches_qrtr_2/0008_df81673e68b2bfdb25a64e71835d0fde7236c9a8.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=0712ae93d15457eb774b3874e22aa06cb211c44d -O patches_qrtr_2/0009_0712ae93d15457eb774b3874e22aa06cb211c44d.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=d953f5ab03c0edb34c7193844fbe1e9378148843 -O patches_qrtr_2/0010_d953f5ab03c0edb34c7193844fbe1e9378148843.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=9bbebeed0242db84aaf1f967fc30f984dcef2175 -O patches_qrtr_2/0011_9bbebeed0242db84aaf1f967fc30f984dcef2175.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=23ee248b324ea57f42ff11b7daca19c4cd21c1aa -O patches_qrtr_2/0012_23ee248b324ea57f42ff11b7daca19c4cd21c1aa.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f53df223c8abd7355b5dae532d2a8411fe66040e -O patches_qrtr_2/0013_f53df223c8abd7355b5dae532d2a8411fe66040e.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a15ddcc5ab64ce736b8782acd475e3ca920e70eb -O patches_qrtr_2/0014_a15ddcc5ab64ce736b8782acd475e3ca920e70eb.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=a4c8c02e1f81eb792260912ba44d5073780e7c7f -O patches_qrtr_2/0015_a4c8c02e1f81eb792260912ba44d5073780e7c7f.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=a81cb8d9611e3d97596349562cdfc7ee426b6da3 -O patches_qrtr_2/0016_a81cb8d9611e3d97596349562cdfc7ee426b6da3.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=d01276f22c88382257312aa152a9e3255bf58ccf -O patches_qrtr_2/0017_d01276f22c88382257312aa152a9e3255bf58ccf.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=d967fc34f4d9e432dca98c4510bdc6e25cb93803 -O patches_qrtr_2/0018_d967fc34f4d9e432dca98c4510bdc6e25cb93803.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=158e6b28e3146a5135040278adf31886671657ca -O patches_qrtr_2/0019_158e6b28e3146a5135040278adf31886671657ca.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=14911c030364cd968f232ea69ecdbb080bb8d5c2 -O patches_qrtr_2/0020_14911c030364cd968f232ea69ecdbb080bb8d5c2.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=8ae03a7af93f4c515e40ed894b41d9a35a1b8656 -O patches_qrtr_2/0021_8ae03a7af93f4c515e40ed894b41d9a35a1b8656.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=404ec197fe475f67f7b27aefe971c8f5d5866e77 -O patches_qrtr_2/0022_404ec197fe475f67f7b27aefe971c8f5d5866e77.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=7825cc4d948e83babddf8a9ac248c7c5f0a045b6 -O patches_qrtr_2/0023_7825cc4d948e83babddf8a9ac248c7c5f0a045b6.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=43128c771bc0fb6bce90998f8f7fff1ff3d99cb7 -O patches_qrtr_2/0024_43128c771bc0fb6bce90998f8f7fff1ff3d99cb7.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=2d2d3bd46b889657a718afd41a056c047f4a9802 -O patches_qrtr_2/0025_2d2d3bd46b889657a718afd41a056c047f4a9802.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=9115334094c064e5ae2cbbbe4e713d5c2983214b -O patches_qrtr_2/0026_9115334094c064e5ae2cbbbe4e713d5c2983214b.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=3ae472b1cdd202ab2841dfcacb7c110595e3c435 -O patches_qrtr_2/0027_3ae472b1cdd202ab2841dfcacb7c110595e3c435.patch
++# Not available in CAF yet
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch/net/qrtr?id=923803de88d66a9cc1d1ad2ec6b5391bf1966ea9 -O patches_qrtr_2/0027_923803de88d66a9cc1d1ad2ec6b5391bf1966ea9.patch
++
++# Apply all the above patches
++[ -f "include/linux/kasan-checks.h" ] && rm -rf include/linux/kasan-checks.h && git rm include/linux/kasan-checks.h
++[ -f "include/uapi/linux/qrtr.h" ] && rm -rf include/uapi/linux/qrtr.h && git rm include/uapi/linux/qrtr.h
++
++echo "Removing exixiting headers to avoid conflict" | git commit -F -
++include/uapi/linux/qrtr.h
++git am patches_qrtr_2/* --exclude=net/qrtr/smd.c
+diff --git a/0004_puma_qmi_commit_list.sh b/0004_puma_qmi_commit_list.sh
+new file mode 100755
+index 0000000..2771042
+--- /dev/null
++++ b/0004_puma_qmi_commit_list.sh
+@@ -0,0 +1,26 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_qmi/
++mkdir patches_qmi
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=8c9948d8df06c609fea6e6b50809f090ee89b32f -O patches_qmi/0001_8c9948d8df06c609fea6e6b50809f090ee89b32f.patch # Merge qmi from remote-tracking branch 'qca/caf/caf5/korg/stable/linux-4.20.y' into HEAD
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d45cffa603f117ce07a50664859d9496439f06a6 -O patches_qmi/0002_d45cffa603f117ce07a50664859d9496439f06a6.patch # samples: qmi: Updated sample qmi client driver.
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=72b6cbf8dc2b4a60cab71dd8f06e4e0698a298d3 -O patches_qmi/0003_72b6cbf8dc2b4a60cab71dd8f06e4e0698a298d3.patch # soc: qcom: Introduce QMI helpers.
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1d1378625825451ec99884c56a27085e6f34bdac -O patches_qmi/0004_1d1378625825451ec99884c56a27085e6f34bdac.patch # samples: qmi: Fix in qmi sample client driver.
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=5c03f01e148ad094017a14bceed4d19f36b65eec -O patches_qmi/0005_5c03f01e148ad094017a14bceed4d19f36b65eec.patch # samples: qmi: Fix to support nthreads, niterations
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6836665d24104d3639f13c156b2c86398e057335 -O patches_qmi/0006_6836665d24104d3639f13c156b2c86398e057335.patch # soc: qcom: qmi_encdec: Restrict string length in decode
++
++# Apply all the above patches
++git am patches_qmi/0001_8c9948d8df06c609fea6e6b50809f090ee89b32f.patch --exclude=drivers/soc/qcom/mdt_loader.c
++git am patches_qmi/0002_d45cffa603f117ce07a50664859d9496439f06a6.patch
++git am patches_qmi/0003_72b6cbf8dc2b4a60cab71dd8f06e4e0698a298d3.patch
++git am patches_qmi/0004_1d1378625825451ec99884c56a27085e6f34bdac.patch
++git am patches_qmi/0005_5c03f01e148ad094017a14bceed4d19f36b65eec.patch
++git am patches_qmi/0006_6836665d24104d3639f13c156b2c86398e057335.patch
+diff --git a/0005_puma_headers_commit_list.sh b/0005_puma_headers_commit_list.sh
+new file mode 100755
+index 0000000..15a3b0b
+--- /dev/null
++++ b/0005_puma_headers_commit_list.sh
+@@ -0,0 +1,33 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_headers
++mkdir patches_headers
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=46f0b780068bafc98d99ee91ad220c978c5f091b -O patches_headers/0001_46f0b780068bafc98d99ee91ad220c978c5f091b.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2f46499e7231b437716410f1841beeac22d1c768 -O patches_headers/0002_2f46499e7231b437716410f1841beeac22d1c768.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=551a6781efedd77f21ef46eddcfbc705799726eb -O patches_headers/0003_551a6781efedd77f21ef46eddcfbc705799726eb.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=01b6719e0ded467a865cc5e0b43b6a25a7a637fc -O patches_headers/0004_01b6719e0ded467a865cc5e0b43b6a25a7a637fc.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c22d4449a4e878219ed263d1d51e2e3cae066989 -O patches_headers/0005_c22d4449a4e878219ed263d1d51e2e3cae066989.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=bbecf2b8867471e7be4ddc6fe2528445a226198c -O patches_headers/0006_bbecf2b8867471e7be4ddc6fe2528445a226198c.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e1ee747333fd737659b22e0433108f64628b5d76 -O patches_headers/0007_e1ee747333fd737659b22e0433108f64628b5d76.patch
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4a96506e8970909c93ee999a97aed66e0e44a480 -O patches_headers/0008_4a96506e8970909c93ee999a97aed66e0e44a480.patch
++
++# Apply all the above patches
++git am patches_headers/0001_46f0b780068bafc98d99ee91ad220c978c5f091b.patch
++git am patches_headers/0002_2f46499e7231b437716410f1841beeac22d1c768.patch --exclude=drivers/platform/* # --include=include/linux/msm-bus.h --include=include/linux/msm_pcie.h
++git am patches_headers/0003_551a6781efedd77f21ef46eddcfbc705799726eb.patch # --include=lib/qmi_encdec.c --include=include/linux/qmi_encdec.h
++git am patches_headers/0004_01b6719e0ded467a865cc5e0b43b6a25a7a637fc.patch
++git am patches_headers/0005_c22d4449a4e878219ed263d1d51e2e3cae066989.patch --include=include/linux/refcount.h
++git am patches_headers/0006_bbecf2b8867471e7be4ddc6fe2528445a226198c.patch --include=include/linux/refcount.h
++git am patches_headers/0007_e1ee747333fd737659b22e0433108f64628b5d76.patch --include=include/linux/refcount.h
++git am patches_headers/0008_4a96506e8970909c93ee999a97aed66e0e44a480.patch --exclude=net/*
++
++
+diff --git a/0006_puma_cnss2_commit_list.sh b/0006_puma_cnss2_commit_list.sh
+new file mode 100755
+index 0000000..bd8959c
+--- /dev/null
++++ b/0006_puma_cnss2_commit_list.sh
+@@ -0,0 +1,119 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_cnss2
++mkdir patches_cnss2
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c74ff2df1d354b7f352501af41837e834337883c -O patches_cnss2/0001_c74ff2df1d354b7f352501af41837e834337883c.patch # net: Add CNSS2 platform driver
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1c267c0b52839adc03ba91f0c8ada0f744602b54 -O patches_cnss2/0002_1c267c0b52839adc03ba91f0c8ada0f744602b54.patch # cnss2: QMI bring up customization for IPQ
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=12ac9fbcabe03bceec29703c6ff9828058f7a13c -O patches_cnss2/0003_12ac9fbcabe03bceec29703c6ff9828058f7a13c.patch # Revert "net: Add CNSS2 platform driver"
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=13574900c9385a1f50138aab0c7a0ee127247de3 -O patches_cnss2/0004_13574900c9385a1f50138aab0c7a0ee127247de3.patch # Revert "cnss2: QMI bring up customization for IPQ"
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d6001cf143827e1abe4e23bfc928554f45512dd8 -O patches_cnss2/0006_d6001cf143827e1abe4e23bfc928554f45512dd8.patch # Revert "Revert "net: Add CNSS2 platform driver""
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=70b79b31073acae36f1556e7d0c9420a41567aa2 -O patches_cnss2/0007_70b79b31073acae36f1556e7d0c9420a41567aa2.patch # Revert "Revert "cnss2: QMI bring up customization for IPQ""
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=27e5df67e30ae903d574a5e78a9665f27027ed78 -O patches_cnss2/0008_27e5df67e30ae903d574a5e78a9665f27027ed78.patch # soc: qcom: Add snapshot of MEMORY DUMP
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=0ececc32cb6cd85ae0ad155d4b41ce1c822ea45a -O patches_cnss2/0009_0ececc32cb6cd85ae0ad155d4b41ce1c822ea45a.patch # cnss2: add support to enable IPQ8074 FBC
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=25695e21ab2b3624978e98fb0289dfd414b5f06b -O patches_cnss2/0010_25695e21ab2b3624978e98fb0289dfd414b5f06b.patch # cnss2: use test bit macros to check FW state
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=565e9dd3a411bd1ac80a93360a44d8943dd9497d -O patches_cnss2/0011_565e9dd3a411bd1ac80a93360a44d8943dd9497d.patch # cnss2: Fix compilation issue due to dma-iommu.h file
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=ef01e21a7a1f53c5ecb01bca24b0f2cdc207ba7b -O patches_cnss2/0012_ef01e21a7a1f53c5ecb01bca24b0f2cdc207ba7b.patch # cnss2: Enable BDF download support
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1000e54d4fa37d6f41ddbb7ed61be976e8ac15d4 -O patches_cnss2/0013_1000e54d4fa37d6f41ddbb7ed61be976e8ac15d4.patch # cnss2: Enable BDF download by default.
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e88d7ddc8638bd4ab75b686864ec81edbd67340f -O patches_cnss2/0014_e88d7ddc8638bd4ab75b686864ec81edbd67340f.patch # cnss2: Code changes to offload IPQ8074 probe and remove to cnss2
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a00794272998b10a58798aea49f1533978de870d -O patches_cnss2/0015_a00794272998b10a58798aea49f1533978de870d.patch # cnss2: Modified cnss2 to support more than one SOC
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2b70c0d46082dee6e63b96857e2d57218d4f017b -O patches_cnss2/0016_2b70c0d46082dee6e63b96857e2d57218d4f017b.patch # cnss2: Respond with a proper address for qmi memory request
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=ce4333200c2b3a305e07fe7381cdfec2d0ff69b8 -O patches_cnss2/0017_ce4333200c2b3a305e07fe7381cdfec2d0ff69b8.patch # cnss2: Enable coldboot calibration
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=893b28aa8a57c7d21e3e94a88d0b502760f572d7 -O patches_cnss2/0018_893b28aa8a57c7d21e3e94a88d0b502760f572d7.patch # cnss2: Fix memory leak in cnss2
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=305f1c8341f70b81311a624d3ed4d75952b03ebf -O patches_cnss2/0019_305f1c8341f70b81311a624d3ed4d75952b03ebf.patch # cnss2: Download only caldata.bin file irrespective of board id
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c32036b623d2dd2a29490a990dedbf507b76fa92 -O patches_cnss2/0020_c32036b623d2dd2a29490a990dedbf507b76fa92.patch # cnss2: Enable caldata download support by default
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6afe754d2530adae80cbb2f8aaf5aa1a99ab70e5 -O patches_cnss2/0021_6afe754d2530adae80cbb2f8aaf5aa1a99ab70e5.patch # cnss2: Pull all recent cnss2 changes from msm kernel
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2eeef5d7de54ce03a4a57b2fc12c9d358eece6b7 -O patches_cnss2/0022_2eeef5d7de54ce03a4a57b2fc12c9d358eece6b7.patch # cnss2: enable rddm support for qca6290 platform
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=ead5e9ad141e3016efc265280f18da07e65cc9c5 -O patches_cnss2/0023_ead5e9ad141e3016efc265280f18da07e65cc9c5.patch # cnss2: Copy BDF in different location  based on  Q6 target memory mode
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f7433839da2c844c2dfd83da83155e45d3354812 -O patches_cnss2/0024_f7433839da2c844c2dfd83da83155e45d3354812.patch # cnss2: update qmi header definitions for host capability  request message
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f9c9996dbbc398b345cbcdd87e3be12a622efda1 -O patches_cnss2/0025_f9c9996dbbc398b345cbcdd87e3be12a622efda1.patch # cnss2: Fix mac addr request and host capability request message
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=11734b140c84bf9f01b83ffe4d280bf4de53ec7c -O patches_cnss2/0026_11734b140c84bf9f01b83ffe4d280bf4de53ec7c.patch # cnss2: Modified 6290 Boarddata file path
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=08a20bc49e4e9012b6b7b290319d0d26cb9df523 -O patches_cnss2/0027_08a20bc49e4e9012b6b7b290319d0d26cb9df523.patch # cnss2: Adding target Assert Print
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=bb3203b3781ea872bd6d05f7134662b0eb102fa0 -O patches_cnss2/0028_bb3203b3781ea872bd6d05f7134662b0eb102fa0.patch # ipq807x: cnss2: Support PREPARE_FOR_FATAL_SHUTDOWN SSR notif
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=8413d4a6faaf91e42a8896c48948e7abc585352c -O patches_cnss2/0029_8413d4a6faaf91e42a8896c48948e7abc585352c.patch # cnss2: create the device file ramdump_QCA6290 during a target assert
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=dba7f396a45ac53e5f51ad60684e1ea77d07fcf5 -O patches_cnss2/0030_dba7f396a45ac53e5f51ad60684e1ea77d07fcf5.patch # cnss2: ioremap the target memory region and store the virtual address
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a27bc6d1b88fc8c1d3d0a1245c126e5f07c6a274 -O patches_cnss2/0031_a27bc6d1b88fc8c1d3d0a1245c126e5f07c6a274.patch # cnss2: add an option to override target memory mode from uboot
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c80b3260b8eaf5bcc288b7ca9de3c70a2eb6bbe5 -O patches_cnss2/0032_c80b3260b8eaf5bcc288b7ca9de3c70a2eb6bbe5.patch # cnss2: Add support for qca6290 wifi load and unload
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=b226cc56e644654f01c4a117c10a4c1427d4cb81 -O patches_cnss2/0033_b226cc56e644654f01c4a117c10a4c1427d4cb81.patch # cnss2: do not send qmi mode off and shutdown from cnss2
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4341cca77bd3e339677a813d8c51427a970b755a -O patches_cnss2/0034_4341cca77bd3e339677a813d8c51427a970b755a.patch # cnss2: enable cnss daemon support if qca6290 support is not enabled
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e80719652ec47ff3e9edec8986caf8a10d65019a -O patches_cnss2/0035_e80719652ec47ff3e9edec8986caf8a10d65019a.patch # cnss2: enable daemon_support by default, disable if qca6290_support is enabled
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=76a82707c163da5a93b6d00def215ddcbb04ccf2 -O patches_cnss2/0036_76a82707c163da5a93b6d00def215ddcbb04ccf2.patch # cnss2: Fix qca6290 fw segment addresses to enable crashscope support
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=474eb98e382d0370da27b010341ec7fb5816bb46 -O patches_cnss2/0037_474eb98e382d0370da27b010341ec7fb5816bb46.patch # cnss2: update cold boot calibration state properly in driver_state variable
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=68585d15bf5d67f3127af069d1189ea47a523ead -O patches_cnss2/0038_68585d15bf5d67f3127af069d1189ea47a523ead.patch # cnss2: disable cnss daemon support and disable cold boot feature
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=869744ab418f2bd4fab257905b6a98c3c881dbd1 -O patches_cnss2/0039_869744ab418f2bd4fab257905b6a98c3c881dbd1.patch # cnss2: update the qmi headers
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e7fb051f813710c810719b53f6d7072c9a194ce9 -O patches_cnss2/0040_e7fb051f813710c810719b53f6d7072c9a194ce9.patch # cnss2: update new qmi message names
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=5f665e3ecce2ece08f6b74587ef2f7c0e00e1989 -O patches_cnss2/0041_5f665e3ecce2ece08f6b74587ef2f7c0e00e1989.patch # cnss2: update the new qmi message flow
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c6539720c35dad19567f2320e23394391badd05b -O patches_cnss2/0042_c6539720c35dad19567f2320e23394391badd05b.patch # cnss2: update the fields in the host capability and indication request message
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f3cd3ccefa1253eef8a8b50ff5e9f6c6e31c45dd -O patches_cnss2/0043_f3cd3ccefa1253eef8a8b50ff5e9f6c6e31c45dd.patch # cnss2: update qmi memory request processing based on the new qmi headers
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=fae2c3facff54310f06db3cdabc868379eee2326 -O patches_cnss2/0044_fae2c3facff54310f06db3cdabc868379eee2326.patch # ipq807x: memdumpv2: Add unregister capability
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=86892a25135eae2eee02caa5975ef9a0b22f3634 -O patches_cnss2/0045_86892a25135eae2eee02caa5975ef9a0b22f3634.patch # cnss2: Call data_unregister during wifi unload
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f7f63272e275d03ede1989622aacf8530410af01 -O patches_cnss2/0046_f7f63272e275d03ede1989622aacf8530410af01.patch # cnss2: make plat_env and plat_env_index variables global
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a9741c7c43f3cb618f5fcb92ef63691ec79ba0a8 -O patches_cnss2/0047_a9741c7c43f3cb618f5fcb92ef63691ec79ba0a8.patch # cnss2: handle both host ddr and caldb memory request from Q6
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6302e721b4adcf0767fbc4b9806bc2a6ba48fae7 -O patches_cnss2/0048_6302e721b4adcf0767fbc4b9806bc2a6ba48fae7.patch # cnss2: Ignore processing qmi messages after receiving server exit
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e0d0a77d753a9a5bb7209ad9e9b0e582a89518b9 -O patches_cnss2/0049_e0d0a77d753a9a5bb7209ad9e9b0e582a89518b9.patch # cnss2: remove a newline character from debug print
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1a0bf7995ebf42af9f2386d651346d83d9ded3da -O patches_cnss2/0050_1a0bf7995ebf42af9f2386d651346d83d9ded3da.patch # ipq807x: Set device-id of Hawkeye to 0x8074
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=fb7fa5bfc36449a7ddadf83b71da0ef64d2533f7 -O patches_cnss2/0051_fb7fa5bfc36449a7ddadf83b71da0ef64d2533f7.patch # ipq807x: Revert "Set device-id of Hawkeye to 0x8074"
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=24ddef83693c2babbb2ce97a33edc135997bf2b0 -O patches_cnss2/0052_24ddef83693c2babbb2ce97a33edc135997bf2b0.patch # cnss2: Add HKv2 Device id check
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f238b79971529590c064c0a484417ca6c420a2a3 -O patches_cnss2/0053_f238b79971529590c064c0a484417ca6c420a2a3.patch # qca8074v2: dts:  add dts entries for qca8074v2
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=bd1345bf9adb36f5d88ddf10a585c4f7dc5852a1 -O patches_cnss2/0054_bd1345bf9adb36f5d88ddf10a585c4f7dc5852a1.patch # cnss2: deliver all ssr events to the wifi driver
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=3a3324c64557a265d3d5f8aec0e4dd934c5a6ec2 -O patches_cnss2/0055_3a3324c64557a265d3d5f8aec0e4dd934c5a6ec2.patch # cnss2: Clear driver state after receiving server exit
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4fd518cb7dc6b069a44958b06d199846e778113e -O patches_cnss2/0056_4fd518cb7dc6b069a44958b06d199846e778113e.patch # arm64: dts: qca: Add ipq6018 wifi entry
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9424ffb245efcc29a5fbf45c2d70ae873b59214e -O patches_cnss2/0057_9424ffb245efcc29a5fbf45c2d70ae873b59214e.patch # cnss2: Add support for ipq6018
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6746750890cda518db7053a93dc340388036e8a5 -O patches_cnss2/0058_6746750890cda518db7053a93dc340388036e8a5.patch # qca-wifi: Dump of QMI transactions
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2a54321bf4269a241d2a082e09e2c5c8939c63a1 -O patches_cnss2/0059_2a54321bf4269a241d2a082e09e2c5c8939c63a1.patch # cnss2: Skip sending CE config for waltest mode
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=40f276df372776eead6ebe21f5a4863ca79dad89 -O patches_cnss2/0060_40f276df372776eead6ebe21f5a4863ca79dad89.patch # cnss2: skip subsystem put if a subsystem put is in progress
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7a59d4ee0ead8ceefe3b99db4cb48b04b214a3b5 -O patches_cnss2/0061_7a59d4ee0ead8ceefe3b99db4cb48b04b214a3b5.patch # cnss2: use a separate workqueue for processing qmi response
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4b8b9096a10131cdb24eee6d1941fbe3e91bc647 -O patches_cnss2/0062_4b8b9096a10131cdb24eee6d1941fbe3e91bc647.patch # cnss2: skip soc version checks for QCA6018 platform
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2d5f93af0809c4d6170165ce4ccd9afc5dcbfbe1 -O patches_cnss2/0063_2d5f93af0809c4d6170165ce4ccd9afc5dcbfbe1.patch # cnss2: Fix race condition in recording qmi msg logs
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2147858c483b9bdde85c35e82751f62aaaeca2ab -O patches_cnss2/0064_2147858c483b9bdde85c35e82751f62aaaeca2ab.patch # cnss2: Decouple daemon and cold boot support
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=0cafc51b1da1252c878e131e3c3f57c40959671a -O patches_cnss2/0065_0cafc51b1da1252c878e131e3c3f57c40959671a.patch # cnss2: bypass qmi fw load for ipq6018
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=51a725a839bd388406e4ba6298b8378c93f3470c -O patches_cnss2/0066_51a725a839bd388406e4ba6298b8378c93f3470c.patch # cnss2: BDF Download based on RDP
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6f8462d1fd554b52bdc0ab9d308f3b40b6805ffa -O patches_cnss2/0067_6f8462d1fd554b52bdc0ab9d308f3b40b6805ffa.patch # cnss2: cnssdaemon qmi exchange history
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=89e89cbec08bb66916c70d3cca382d243cd8f805 -O patches_cnss2/0068_89e89cbec08bb66916c70d3cca382d243cd8f805.patch # ipq807x: dts: cnss2: Add support for tgt_mem_mode 2 for 256M profile
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e4ba3a1de9d5cff24488eee5827e45f9f09f7db3 -O patches_cnss2/0069_e4ba3a1de9d5cff24488eee5827e45f9f09f7db3.patch # Revert "Revert "cnss2: Update WLFW service with QDSS related messages""
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9eb0232758f4be38b6adb5ae168666616c807c3d -O patches_cnss2/0070_9eb0232758f4be38b6adb5ae168666616c807c3d.patch # cnss2: stack-out-of-bounds in memcpy
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=3ccc3ebf3c35dce036383bf93d533e87c7f7da6c -O patches_cnss2/0071_3ccc3ebf3c35dce036383bf93d533e87c7f7da6c.patch # cnss2: Adding bus and genl C/H  files from msm-4.14 kernel project
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4f17a6067fa853aa306802d6d2ef46b4e085ffe0 -O patches_cnss2/0072_4f17a6067fa853aa306802d6d2ef46b4e085ffe0.patch # cnss2: Add support for qdss trace collecting
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=de9c1c5cee062b4429eac7950e05618c30b9fbd1 -O patches_cnss2/0073_de9c1c5cee062b4429eac7950e05618c30b9fbd1.patch # cnss2: GENL communication between platform driver and cnssdaemon
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=af3c9aa531c14b4ec3787f74af7d7a901463cf35 -O patches_cnss2/0074_af3c9aa531c14b4ec3787f74af7d7a901463cf35.patch # cnss2: qmi: enable qmi fw load for ipq6018
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7f4888e3209e929130a52215fcb104da9dcf6c8b -O patches_cnss2/0075_7f4888e3209e929130a52215fcb104da9dcf6c8b.patch # cnss2: qmi: bdf and caldb file location support for IPQ6018
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=3471ce37251b7a19354fda8cd764cc71150a385a -O patches_cnss2/0076_3471ce37251b7a19354fda8cd764cc71150a385a.patch # cnss2: Fix compilation warnings
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c2052cde0473278a31f345b2fd0183d4dd62637f -O patches_cnss2/0077_c2052cde0473278a31f345b2fd0183d4dd62637f.patch # cnss2: Drop duplicate reception of QMI message
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e0ab3b43bd6519475dd73f98a164c15677e5493c -O patches_cnss2/0078_e0ab3b43bd6519475dd73f98a164c15677e5493c.patch # cnss2:Fix compilation warnings
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=aba16e5711c4a36b68dc95b10eb7639988087eee -O patches_cnss2/0079_aba16e5711c4a36b68dc95b10eb7639988087eee.patch # cnss2:Compilation warning fix
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=0e1ebce9c1dd99bbc6b631d424a273d58df3ba34 -O patches_cnss2/0080_0e1ebce9c1dd99bbc6b631d424a273d58df3ba34.patch # cnss2:Flush Host ETR to q6mem
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=211c4a6468b9c83153562dde42272476e65de7b8 -O patches_cnss2/0081_211c4a6468b9c83153562dde42272476e65de7b8.patch # cnss2: Add support for separate FTM Coldboot Calibration mode
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7dabcac41d701f893901d73a698d1b5f7870300d -O patches_cnss2/0082_7dabcac41d701f893901d73a698d1b5f7870300d.patch # net: cnss2: Add support to send QDSS mem region over QMI
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=0f253affe2ac3ac38858d0a4a9bf8b6e34db9918 -O patches_cnss2/0083_0f253affe2ac3ac38858d0a4a9bf8b6e34db9918.patch # net: cnss2: Pull latest cnss2 from 4.19 kernel
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=89a2ffae5d5b0224ea1136c3db6bf7eb9d46a2d3 -O patches_cnss2/0084_89a2ffae5d5b0224ea1136c3db6bf7eb9d46a2d3.patch # net: cnss2: Add cnss2 apis to get pci_dev
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=eb5aeabbcf7f61d6fa9c8b91e8b9febd6a8a3230 -O patches_cnss2/0085_eb5aeabbcf7f61d6fa9c8b91e8b9febd6a8a3230.patch # net: cnss2: Change parameters of update_status function
++# Not listed on CAF as on 03/20/2020, but wget works
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=4b169b2d42ae85aaec3379f5c1a1dcce0e035d3f -O patches_cnss2/0086_4b169b2d42ae85aaec3379f5c1a1dcce0e035d3f.patch # net: cnss2: Add QCA6018_DEVICE_ID to AHB Bus Type
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6d09730be4c470067298218550848c260eb7d266 -O patches_cnss2/0087_6d09730be4c470067298218550848c260eb7d266.patch # net: cnss2: Add function to check driver initialisation
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=67c52c6b19bf699b4271dc142d2d2a7b1efe07d2 -O patches_cnss2/0088_67c52c6b19bf699b4271dc142d2d2a7b1efe07d2.patch # remoteproc: Added SSR framework legacy support in qcom q6v5 wcss
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c04abb3a80729b984fe43b0a54193d25f3845254 -O patches_cnss2/0089_c04abb3a80729b984fe43b0a54193d25f3845254.patch # net: cnss2: QMI Convergence
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f05e2dcee7a2c963f645a1a9c0bef5b38da8ded2 -O patches_cnss2/0090_f05e2dcee7a2c963f645a1a9c0bef5b38da8ded2.patch # net: cnss2: Record response error code in qmi_history
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7f3c5c45154a861b678ef9107b163e5f7a937bb8 -O patches_cnss2/0091_7f3c5c45154a861b678ef9107b163e5f7a937bb8.patch # net: cnss2: all qmi and cnss changes for QCN9000
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2a8b726997030929410b0074ec27a3e49447ec83 -O patches_cnss2/0092_2a8b726997030929410b0074ec27a3e49447ec83.patch # net: cnss2: Print bdf file name
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f13d3c14d04693f202575a07b018bffbac4982fe -O patches_cnss2/0093_f13d3c14d04693f202575a07b018bffbac4982fe.patch # net: cnss2: Add additional prints during target assert
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e7fe193f09dd1b5442c83429af522ff48ec54a0d -O patches_cnss2/0094_e7fe193f09dd1b5442c83429af522ff48ec54a0d.patch # net: cnss2: Add FW SSR Dump related QMI messages
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f6855f192d39f64d2ff544765a44a25013e28baf -O patches_cnss2/0095_f6855f192d39f64d2ff544765a44a25013e28baf.patch # net: cnss2: Add Instance ID to QMI record
++
++# Not available on CAF as on 03/20/2020                                                                                               
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=d646787de5ddb589d1f8c66f69d8e0898c5f58ac -O patches_cnss2/0096_d646787de5ddb589d1f8c66f69d8e0898c5f58ac.patch # cnss2: Add support for ipq5018
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=bfd41f7ae33f8b285447574b4536bedf98ef4838 -O patches_cnss2/0097_bfd41f7ae33f8b285447574b4536bedf98ef4838.patch # net: cnss2: Add support for FW uCode dump collection
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=14519c95062e30da8f80bf289c2488127d60ef33 -O patches_cnss2/0098_14519c95062e30da8f80bf289c2488127d60ef33.patch # net: cnss2: Remove sending mode off after coldboot cal done
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=a1c3a740be467cdfb8cfd598f22083e269758d9e -O patches_cnss2/0099_a1c3a740be467cdfb8cfd598f22083e269758d9e.patch # net: cnss2: Fix memory leak in BDF Download to FW.
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=dbc86e5b2e29e57cd60a20bef973c49aecf8c149 -O patches_cnss2/0100_dbc86e5b2e29e57cd60a20bef973c49aecf8c149.patch # net: cnss2: Disable ramdump collection by default
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7288e8f537453158355cefb1282614feb6216a33 -O patches_cnss2/0101_7288e8f537453158355cefb1282614feb6216a33.patch # net: cnss2: Add option to override board_id from module param
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=624b59a5fd252a0b7c5c91d0cbc1e10a31b09d4c -O patches_cnss2/0102_624b59a5fd252a0b7c5c91d0cbc1e10a31b09d4c.patch # net: cnss2: Mask high value of msi address
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=89c9f64066f8387f21b55d1efc567eef746f336c -O patches_cnss2/0103_89c9f64066f8387f21b55d1efc567eef746f336c.patch # net: cnss2: Fix warnings in cnss2
++
++# Apply all the above patches                                                                                                           
++for i in $(seq -w 0001 0119);                                                                                                           
++do                                                                                                                                      
++	file=$(ls patches_cnss2/${i}_*.patch 2> /dev/null)                                                                                  
++	[ -f "$file" ] && git am patches_cnss2/${i}_*.patch --include=drivers/net/wireless/cnss2/* --include=include/net/cnss2.h --include=include/soc/qcom/memory_dump.h && echo "Done $i.."
++done                                                                                                                                    
+diff --git a/0007_puma_subsystem_commit_list.sh b/0007_puma_subsystem_commit_list.sh
+new file mode 100755
+index 0000000..e956b73
+--- /dev/null
++++ b/0007_puma_subsystem_commit_list.sh
+@@ -0,0 +1,41 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++rm -rf patches_subsystem
++mkdir patches_subsystem
++
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2f46499e7231b437716410f1841beeac22d1c768 -O patches_subsystem/0001_2f46499e7231b437716410f1841beeac22d1c768.patch # platform: msm: mhi: Add MHI driver
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c74ff2df1d354b7f352501af41837e834337883c -O patches_subsystem/0002_c74ff2df1d354b7f352501af41837e834337883c # net: Add CNSS2 platform driver
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7908a780d03038ca2f0194278a4d6ced06c41641 -O patches_subsystem/0003_7908a780d03038ca2f0194278a4d6ced06c41641.patch # soc: qcom: add snapshot of PIL, SSR and SYSMON drivers/libraries
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=24c42c440342ae0096ff8eab7b0b0a6457ed5155 -O patches_subsystem/0004_24c42c440342ae0096ff8eab7b0b0a6457ed5155 # ipq: rampdump: change the msm kernel SSR config to ipq kernel SSR config
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1cda83aded6c4acb0dbc60afeac441effbe7330a -O patches_subsystem/0005_1cda83aded6c4acb0dbc60afeac441effbe7330a.patch # ipq807x: rproc: Register q6v5-wcss rproc driver with SSR
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=2d50bda84b31d601b00a0e076e1d165dbae6aadd -O patches_subsystem/0006_2d50bda84b31d601b00a0e076e1d165dbae6aadd.patch # ipq807x: ssr: Fix for extended interrupt controller
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=cadc1ede3a4f85ea41a5201e71dacaf082901f47 -O patches_subsystem/0007_cadc1ede3a4f85ea41a5201e71dacaf082901f47.patch # ipq807x: ssr: auto restart q6-wcss
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=26d0227a64e1219efb8cab6ca446e301049ff99b -O patches_subsystem/0008_26d0227a64e1219efb8cab6ca446e301049ff99b.patch # soc: qcom: pil/ssr: fix issue with logs
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=5994508f2902c149c7139534fd5b152af0eb3d17 -O patches_subsystem/0009_5994508f2902c149c7139534fd5b152af0eb3d17.patch # soc: qcom: remove debugfs interface from ssr, service locator & notifier
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=6aecbd350584d04f883595cd0e5108490b1538cf -O patches_subsystem/0010_6aecbd350584d04f883595cd0e5108490b1538cf.patch # soc: qcom: Fixed KW issue of NULL pointer dereference
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=3f98adaab67f1da0767c641e25ecdaa257806ff0 -O patches_subsystem/0011_3f98adaab67f1da0767c641e25ecdaa257806ff0.patch # ipq807x: rproc: Add debug parameter to rproc
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1f62a4b617be011cb76f1e98d92b0821049fb855 -O patches_subsystem/0012_1f62a4b617be011cb76f1e98d92b0821049fb855.patch # ipq807x: rproc: Added Q6 RAM dump collection
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=c28db30d49e4908049dc46943b99e9fea374e4f2 -O patches_subsystem/0013_c28db30d49e4908049dc46943b99e9fea374e4f2.patch # ipq807x: rproc: Enabled subsystem dump collection
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=22202cded36c494efd024d4ea00db42dae8136c5 -O patches_subsystem/0014_22202cded36c494efd024d4ea00db42dae8136c5.patch # ipq807x: ssr: Add a notification in nested irq context
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=1ef536ee96328ea245a892f3e4689f22ea8445ad -O patches_subsystem/0015_1ef536ee96328ea245a892f3e4689f22ea8445ad.patch # ipq807x: ssr: Add ssr test module
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=92e0a73c05d0a3acd0ee1a0c1b3afb443cbf4662 -O patches_subsystem/0016_92e0a73c05d0a3acd0ee1a0c1b3afb443cbf4662.patch # ipq807x: ssr: Enable debug notification for SSR
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=8946a58b94da2a163cf6f2ab95b8f3b9614a6e2b -O patches_subsystem/0017_8946a58b94da2a163cf6f2ab95b8f3b9614a6e2b.patch # ipq807x: ssr: updated module_license
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=8413d4a6faaf91e42a8896c48948e7abc585352c -O patches_subsystem/0018_8413d4a6faaf91e42a8896c48948e7abc585352c.patch # cnss2: create the device file ramdump_QCA6290 during a target assert
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=def15e63efb32db64284eb7a9814ebd0bd86ca47 -O patches_subsystem/0019_def15e63efb32db64284eb7a9814ebd0bd86ca47.patch # ipq807x: SSR: shutdown rproc in all error cases
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9c0e62f80403861bc183cc7ed473154b74c54c1e -O patches_subsystem/0020_9c0e62f80403861bc183cc7ed473154b74c54c1e.patch # ipq807x: ssr: Print only error message, no panic
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=b15885d87e9c9f8a7c609c608a1b5e3fad4de4a5 -O patches_subsystem/0021_b15885d87e9c9f8a7c609c608a1b5e3fad4de4a5.patch # ipq807x: rproc: Detect q6 shutdown issues
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=0259f3b988951aceb5bc741e77d794880e2ed8be -O patches_subsystem/0022_0259f3b988951aceb5bc741e77d794880e2ed8be.patch # ipq807x: Remove unused variables/labels and incompatibles
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9cfe70dea5108b9734ed11a14da2589ac8b0e746 -O patches_subsystem/0023_9cfe70dea5108b9734ed11a14da2589ac8b0e746.patch # ipq807x: Remove unused functions
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=95f287366a5604a7d19c33b798208cda398f75aa -O patches_subsystem/0024_95f287366a5604a7d19c33b798208cda398f75aa.patch # ipq6018: ssr: Add support for LPASS test SSR
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=bb61ede3ba287ab55c2e9cbdffd039d28eb722c2 -O patches_subsystem/0025_bb61ede3ba287ab55c2e9cbdffd039d28eb722c2.patch # ipq807x: coresight: Add a panic handler
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=67c52c6b19bf699b4271dc142d2d2a7b1efe07d2 -O patches_subsystem/0026_67c52c6b19bf699b4271dc142d2d2a7b1efe07d2.patch # remoteproc: Added SSR framework legacy support in qcom q6v5 wcss
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=22610b8f4219fd36f40d65d7ec6055d1401bf00e -O patches_subsystem/0027_22610b8f4219fd36f40d65d7ec6055d1401bf00e.patch # cnss2: Fix ramdump device creation and retrieval for second device
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=9c37d91458981093abbe12b89662e792306a5e28 -O patches_subsystem/0028_9c37d91458981093abbe12b89662e792306a5e28.patch # soc: qcom: Align with the upstream framework.
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=7b8ca5b3741038b132913c835d66a436d1fd5884 -O patches_subsystem/0029_7b8ca5b3741038b132913c835d66a436d1fd5884.patch # ipq807x: testssr module support to use direct rproc APIs
++# Not available in CAF as on 03/20/2020
++# wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=16f7553bfbfd4c3696eed6a0ee3d0f098cb806f1 -O patches_subsystem/0030_16f7553bfbfd4c3696eed6a0ee3d0f098cb806f1.patch # testssr: Removed forcing testssr to use rproc APIs
++
++# Apply all the patches above
++git am patches_subsystem/* --include=drivers/soc/qcom/ramdump.c --include=drivers/soc/qcom/subsystem_notif.c --include=drivers/soc/qcom/subsystem_restart.c --include=drivers/soc/qcom/testssr.c --include=include/soc/qcom/subsystem_notif.h --include=include/soc/qcom/subsystem_restart.h --include=include/soc/qcom/ramdump.h
+diff --git a/0008_puma_qrtr_commit_list_3.sh b/0008_puma_qrtr_commit_list_3.sh
+new file mode 100755
+index 0000000..58dd904
+--- /dev/null
++++ b/0008_puma_qrtr_commit_list_3.sh
+@@ -0,0 +1,16 @@
++# SPDX-License-Identifier: GPL-2.0-only
++#
++# Copyright (c) 2020, The Linux Foundation. All rights reserved.
++#
++
++# Patches to include/linux/skbuff.h
++rm -rf patches_qrtr_3
++mkdir patches_qrtr_3
++
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=12ca2cad04da59847dd15c168dfa950926c1eabf -O patches_qrtr_3/0001_12ca2cad04da59847dd15c168dfa950926c1eabf.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=80039469cbb996b7e5a03ffff36d5ca36efcbaf7 -O patches_qrtr_3/0002_80039469cbb996b7e5a03ffff36d5ca36efcbaf7.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=e0b5802e67ad5fd7e4e7e0e004166bfdfdae4ef3 -O patches_qrtr_3/0003_e0b5802e67ad5fd7e4e7e0e004166bfdfdae4ef3.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=18bd0490922cea78bf3845b014b0754c857181c3 -O patches_qrtr_3/0004_18bd0490922cea78bf3845b014b0754c857181c3.patch
++wget https://source.codeaurora.org/quic/qsdk/oss/kernel/linux-msm/patch?id=f86c1610543a73d9b6c84ac5404fa9f3b1318901 -O patches_qrtr_3/0005_f86c1610543a73d9b6c84ac5404fa9f3b1318901.patch
++
++git am patches_qrtr_3/*
+-- 
+1.9.1
+

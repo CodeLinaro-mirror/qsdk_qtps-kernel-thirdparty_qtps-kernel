@@ -1,0 +1,34 @@
+From 3b4cc75a7c99e58a1f4c1aacd241b37521c0dfeb Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Mon, 6 Jan 2020 16:34:03 +0530
+Subject: [PATCH 06/16] Allow modules to be loaded from /nvram or /tmp
+
+Since don't know how to include amss.bin in root FS
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ drivers/base/firmware_class.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/base/firmware_class.c b/drivers/base/firmware_class.c
+index 85dd69b..78d329d 100644
+--- a/drivers/base/firmware_class.c
++++ b/drivers/base/firmware_class.c
+@@ -290,11 +290,13 @@ static void fw_free_buf(struct firmware_buf *buf)
+ /* direct firmware loading support */
+ static char fw_path_para[256];
+ static const char * const fw_path[] = {
++	"/nvram",
++	"/tmp",
+ 	fw_path_para,
+ 	"/lib/firmware/updates/" UTS_RELEASE,
+ 	"/lib/firmware/updates",
+ 	"/lib/firmware/" UTS_RELEASE,
+-	"/lib/firmware"
++	"/lib/firmware",
+ };
+ 
+ /*
+-- 
+1.9.1
+

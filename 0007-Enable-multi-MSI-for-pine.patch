@@ -1,0 +1,23 @@
+From cf8fef2f34d5b0e059afce287b318035a2f44f15 Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Mon, 6 Jan 2020 16:36:15 +0530
+Subject: [PATCH 07/16] Enable multi MSI for pine
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ arch/x86/pci/fixup.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/arch/x86/pci/fixup.c b/arch/x86/pci/fixup.c
+index 6c281de..0a9d484 100644
+--- a/arch/x86/pci/fixup.c
++++ b/arch/x86/pci/fixup.c
+@@ -608,4 +608,5 @@ static void quirk_apple_mbp_poweroff(struct pci_dev *pdev)
+ /* By default enable multi msi support
+    for Wav500 card : pci vendor id = 0x1bef, pci device id = 0x0810 */
+ DECLARE_PCI_FIXUP_HEADER(PCI_VENDOR_ID_MTLK_LANTIQ, PCI_DEVICE_ID_WAVE_WAV500, pci_enable_multi_msi_support);
++DECLARE_PCI_FIXUP_HEADER(0x17cb, 0x1104, pci_enable_multi_msi_support);
+ #endif
+-- 
+1.9.1
+

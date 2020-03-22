@@ -1,0 +1,30 @@
+From b7e1f6db795cecfc2f1a3c1278e6c96fa9f8604d Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Mon, 6 Jan 2020 16:32:35 +0530
+Subject: [PATCH 05/16] Reserve 55MB for f/w
+
+Hardcoding since not aware of reserved-memory equivalent DT
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ drivers/base/dma-contiguous.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/drivers/base/dma-contiguous.c b/drivers/base/dma-contiguous.c
+index e167a1e1..db70081 100644
+--- a/drivers/base/dma-contiguous.c
++++ b/drivers/base/dma-contiguous.c
+@@ -131,6 +131,10 @@ void __init dma_contiguous_reserve(phys_addr_t limit)
+ #endif
+ 	}
+ 
++#ifdef CONFIG_MHI_QTI
++	selected_size += (55u * 1024u * 1024);
++#endif
++
+ 	if (selected_size && !dma_contiguous_default_area) {
+ 		pr_debug("%s: reserving %ld MiB for global area\n", __func__,
+ 			 (unsigned long)selected_size / SZ_1M);
+-- 
+1.9.1
+

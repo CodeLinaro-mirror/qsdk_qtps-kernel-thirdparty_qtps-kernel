@@ -1,0 +1,74 @@
+From 18d2847155f844af642d3eed7a12e82818721ba3 Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Mon, 6 Jan 2020 16:27:46 +0530
+Subject: [PATCH 04/16] Include IPQ8074 DTS
+
+	- DTC -> DTB
+	- DTB -> unsigned char array
+	- Include the array into code
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ arch/x86/kernel/Makefile     | 9 ++++++++-
+ arch/x86/kernel/devicetree.c | 9 +++++++++
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/arch/x86/kernel/Makefile b/arch/x86/kernel/Makefile
+index 4d2fa61..76b1d92 100644
+--- a/arch/x86/kernel/Makefile
++++ b/arch/x86/kernel/Makefile
+@@ -123,7 +123,7 @@ obj-$(CONFIG_PCSPKR_PLATFORM)	+= pcspeaker.o
+ obj-$(CONFIG_X86_CHECK_BIOS_CORRUPTION) += check.o
+ 
+ obj-$(CONFIG_SWIOTLB)			+= pci-swiotlb.o
+-obj-$(CONFIG_OF)			+= devicetree.o
++obj-$(CONFIG_OF)			+= devicetree.o hk_pine_dtb.o
+ obj-$(CONFIG_UPROBES)			+= uprobes.o
+ obj-y					+= sysfb.o
+ obj-$(CONFIG_X86_SYSFB)			+= sysfb_simplefb.o
+@@ -149,3 +149,10 @@ ifeq ($(CONFIG_X86_64),y)
+ 	obj-$(CONFIG_PCI_MMCONFIG)	+= mmconf-fam10h_64.o
+ 	obj-y				+= vsmp_64.o
+ endif
++
++$(obj)/hk_pine.dtb: $(obj)/hk_pine.dts
++	dtc -I dts -O dtb $< -o $@
++
++$(obj)/hk_pine_dtb.c: $(obj)/hk_pine.dtb
++	@(echo '/* auto generated file */' && echo 'unsigned char hk_pine_dtb[] = {' && od -tx1 -An -v $< | sed 's/ /, 0x/g;s/$$/,/;s/^, /\t/' && echo '};') > $@
++
+diff --git a/arch/x86/kernel/devicetree.c b/arch/x86/kernel/devicetree.c
+index 7a07b15..43fb055 100644
+--- a/arch/x86/kernel/devicetree.c
++++ b/arch/x86/kernel/devicetree.c
+@@ -272,6 +272,7 @@ static void __init dtb_apic_setup(void)
+ #ifdef CONFIG_OF_FLATTREE
+ static void __init x86_flattree_get_config(void)
+ {
++#if 0
+ 	u32 size, map_len;
+ 	void *dt;
+ 
+@@ -291,6 +292,13 @@ static void __init x86_flattree_get_config(void)
+ 	early_init_dt_verify(dt);
+ 	unflatten_and_copy_device_tree();
+ 	early_memunmap(dt, map_len);
++#else
++	extern unsigned char hk_pine_dtb[];
++
++	early_init_dt_verify(hk_pine_dtb);
++	unflatten_and_copy_device_tree();
++
++#endif
+ }
+ #else
+ static inline void x86_flattree_get_config(void) { }
+@@ -305,4 +313,5 @@ void __init x86_dtb_init(void)
+ 
+ 	dtb_setup_hpet();
+ 	dtb_apic_setup();
++	early_init_dt_scan(of_root);
+ }
+-- 
+1.9.1
+
