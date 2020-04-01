@@ -1,0 +1,248 @@
+From 5b31b32f158d9ca44a3e0fded352491581df3725 Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Mon, 23 Mar 2020 14:21:05 +0530
+Subject: [PATCH 14/16] CNSS changes - 1
+
+Signed-off-by: Balamurugan Mahalingam <bmahalin@codeaurora.org>
+---
+ arch/x86/kernel/hk_pine.dts        |  1 +
+ drivers/bus/mhi/core/mhi_boot.c    |  8 +++++---
+ drivers/net/wireless/cnss2/debug.c |  4 ++--
+ drivers/net/wireless/cnss2/main.c  | 40 +++++++++++++++++++++++++++++++++++---
+ drivers/net/wireless/cnss2/pci.c   | 18 +++++++++++++++++
+ drivers/net/wireless/cnss2/qmi.c   |  2 +-
+ include/linux/dma-debug.h          | 37 +++++++++++++++++++++++++++++++++++
+ include/net/cnss2.h                |  1 +
+ 8 files changed, 102 insertions(+), 9 deletions(-)
+
+diff --git a/arch/x86/kernel/hk_pine.dts b/arch/x86/kernel/hk_pine.dts
+index 47bb4aa..8d30402 100644
+--- a/arch/x86/kernel/hk_pine.dts
++++ b/arch/x86/kernel/hk_pine.dts
+@@ -12,6 +12,7 @@
+    qcom,wlan-ramdump-dynamic = <0x400000>;
+    status = "ok";
+    mhi,max-channels = <30>;
++   qrtr_node_id = <0x20>;
+    mhi,timeout = <10000>;
+ 
+    #address-cells = <1>;
+diff --git a/drivers/bus/mhi/core/mhi_boot.c b/drivers/bus/mhi/core/mhi_boot.c
+index 5e3045c..9696656 100644
+--- a/drivers/bus/mhi/core/mhi_boot.c
++++ b/drivers/bus/mhi/core/mhi_boot.c
+@@ -600,9 +600,11 @@ void mhi_fw_load_worker(struct work_struct *work)
+ 	ret = mhi_fw_load_sbl(mhi_cntrl, dma_addr, size);
+ 	mhi_free_coherent(mhi_cntrl, size, buf, dma_addr);
+ 
+-	if (!ret && mhi_cntrl->dev->of_node) {
+-		ret = of_property_read_u32(mhi_cntrl->dev->of_node,
+-					   "qrtr_instance_id", &instance);
++	if (!ret) {
++//			ret = of_property_read_u32(mhi_cntrl->dev->of_node,
++			//		   "qrtr_instance_id", &instance);
++		ret = 0;
++		instance = 0x20;
+ 		if (!ret) {
+ 			instance &= QRTR_INSTANCE_MASK;
+ 			mhi_write_reg_field(mhi_cntrl, mhi_cntrl->bhi,
+diff --git a/drivers/net/wireless/cnss2/debug.c b/drivers/net/wireless/cnss2/debug.c
+index 063c65e..2ea4198 100644
+--- a/drivers/net/wireless/cnss2/debug.c
++++ b/drivers/net/wireless/cnss2/debug.c
+@@ -150,7 +150,7 @@ static int cnss_stats_open(struct inode *inode, struct file *file)
+ };
+ 
+ int cnss_pci_probe(struct pci_dev *pci_dev,
+-                          const struct pci_device_id *id);
++                          const struct pci_device_id *id, struct cnss_plat_data *plat_priv);
+ static ssize_t cnss_dev_boot_debug_write(struct file *fp,
+ 					 const char __user *user_buf,
+ 					 size_t count, loff_t *off)
+@@ -191,7 +191,7 @@ static ssize_t cnss_dev_boot_debug_write(struct file *fp,
+ 		ret = cnss_suspend_pci_link(pci_priv);
+ 	} else if (sysfs_streq("powerup", cmd)) {
+ 		set_bit(CNSS_DRIVER_DEBUG, &plat_priv->driver_state);
+-		ret = cnss_pci_probe(plat_priv->pci_dev, plat_priv->pci_dev_id);
++		ret = cnss_pci_probe(plat_priv->pci_dev, plat_priv->pci_dev_id, plat_priv);
+ 		if (ret)
+ 			printk("----------------bmahalin %s[%d] cnss_pci_probe failed error [%d]  \n", __func__, __LINE__, ret);
+ 		ret = cnss_driver_event_post(plat_priv,
+diff --git a/drivers/net/wireless/cnss2/main.c b/drivers/net/wireless/cnss2/main.c
+index 10ff055..0626dc7 100644
+--- a/drivers/net/wireless/cnss2/main.c
++++ b/drivers/net/wireless/cnss2/main.c
+@@ -77,6 +77,7 @@
+ 	"utfbd.bin", "epping.bin", "evicted.bin"
+ };
+ 
++char radioname[2][15] = { "QCN9000_PCI0", "QCN9000_PCI1" };
+ struct cnss_driver_event {
+ 	struct list_head list;
+ 	enum cnss_driver_event_type type;
+@@ -130,6 +131,28 @@ struct cnss_plat_data *cnss_get_plat_priv_by_qrtr_node_id(int node_id)
+ 	return NULL;
+ }
+ 
++void *cnss_get_plat_priv_dev_by_pci_dev(void *pci_dev)
++{
++	int i;
++
++	for (i = 0; i < plat_env_index; i++) {
++		if (plat_env[i]->pci_dev == pci_dev)
++			return plat_env[i];
++	}
++	return NULL;
++}
++
++struct cnss_plat_data *cnss_get_plat_priv_by_qrtr_node_id(int node_id)
++{
++	int i;
++
++	for (i = 0; i < plat_env_index; i++) {
++		if (plat_env[i]->qrtr_node_id == node_id)
++			return plat_env[i];
++	}
++	return NULL;
++}
++
+ struct cnss_plat_data *cnss_get_plat_priv_by_device_id(int id)
+ {
+ 	int i;
+@@ -1214,6 +1237,17 @@ bool cnss_is_dev_initialized(struct device *dev)
+ }
+ EXPORT_SYMBOL(cnss_is_dev_initialized);
+ 
++bool cnss_is_dev_initialized(struct device *dev)
++{
++	struct cnss_plat_data *plat_priv = cnss_bus_dev_to_plat_priv(dev);
++
++	if (!plat_priv)
++		return NULL;
++
++	return (plat_priv->driver_status == CNSS_INITIALIZED) ? 1 : 0;
++}
++EXPORT_SYMBOL(cnss_is_dev_initialized);
++
+ void *cnss_get_pci_dev_from_plat_dev(void *pdev)
+ {
+ 	struct platform_device *plat_dev = (struct platform_device *)pdev;
+@@ -2308,7 +2342,7 @@ static void cnss_unregister_ramdump_v1(struct cnss_plat_data *plat_priv)
+ 
+ static int cnss_register_ramdump_v2(struct cnss_plat_data *plat_priv)
+ {
+-	int ret = 0;
++	int ret = 0, index;
+ 	struct cnss_subsys_info *subsys_info;
+ 	struct cnss_ramdump_info_v2 *info_v2;
+ 	struct cnss_dump_data *dump_data;
+@@ -2661,7 +2695,7 @@ static int cnss_set_device_name(struct cnss_plat_data *plat_priv)
+ 
+ static int cnss_probe(struct platform_device *plat_dev)
+ {
+-	int ret = 0;
++	int ret = 0,node_id=0;
+ 	struct cnss_plat_data *plat_priv;
+ 	const struct of_device_id *of_id;
+ 	const struct platform_device_id *device_id;
+@@ -2901,7 +2935,7 @@ static int cnss_remove(struct platform_device *plat_dev)
+ static int __init cnss_initialize(void)
+ {
+ 	int ret = 0;
+-
++        
+ 	cnss_debug_init();
+ 	ret = platform_driver_register(&cnss_platform_driver);
+ 	if (ret)
+diff --git a/drivers/net/wireless/cnss2/pci.c b/drivers/net/wireless/cnss2/pci.c
+index 34191b3..1c07696 100644
+--- a/drivers/net/wireless/cnss2/pci.c
++++ b/drivers/net/wireless/cnss2/pci.c
+@@ -2509,6 +2509,7 @@ int cnss_pci_alloc_fw_mem(struct cnss_plat_data *plat_priv)
+ 					return -ENOMEM;
+ 				}
+ #else
++#if 0
+ 				if (of_property_read_u32(dev->of_node,
+ 							 "caldb-addr",
+ 							 &addr)) {
+@@ -2516,6 +2517,8 @@ int cnss_pci_alloc_fw_mem(struct cnss_plat_data *plat_priv)
+ 					CNSS_ASSERT(0);
+ 					return -ENOMEM;
+ 				}
++#endif
++				addr = 0x3af00000;
+ 				fw_mem[i].pa = (phys_addr_t)addr;
+ 				fw_mem[i].va = ioremap(fw_mem[i].pa,
+ 						       fw_mem[i].size);
+@@ -2536,6 +2539,7 @@ int cnss_pci_alloc_fw_mem(struct cnss_plat_data *plat_priv)
+ 					return -ENOMEM;
+ 				}
+ #else
++#if 0
+ 				if (of_property_read_u32(dev->of_node,
+ 							 "base-addr",
+ 							 &addr)) {
+@@ -2543,6 +2547,8 @@ int cnss_pci_alloc_fw_mem(struct cnss_plat_data *plat_priv)
+ 					CNSS_ASSERT(0);
+ 					return -ENOMEM;
+ 				}
++#endif
++				addr = 0x38000000;
+ 				fw_mem[i].pa = (phys_addr_t)addr;
+ 				fw_mem[i].va = ioremap(fw_mem[i].pa,
+ 						       fw_mem[i].size);
+@@ -2985,6 +2991,7 @@ int cnss_get_soc_info(struct device *dev, struct cnss_soc_info *info)
+ }
+ EXPORT_SYMBOL(cnss_get_soc_info);
+ 
++#if 0
+ static struct cnss_msi_config msi_config = {
+ #define wifi_all_msi           0
+ #if wifi_all_msi
+@@ -3007,6 +3014,17 @@ int cnss_get_soc_info(struct device *dev, struct cnss_soc_info *info)
+ #endif
+ 	},
+ };
++#else
++static struct cnss_msi_config msi_config = {
++        .total_vectors = 3,
++        .total_users = 1,
++        .users = (struct cnss_msi_user[]) {
++                { .name = "MHI", .num_vectors = 3, .base_vector = 0 },
++        },
++};
++
++#endif
++
+ 
+ static int cnss_pci_get_msi_assignment(struct cnss_pci_data *pci_priv)
+ {
+diff --git a/drivers/net/wireless/cnss2/qmi.c b/drivers/net/wireless/cnss2/qmi.c
+index 280d917..6e3b125 100644
+--- a/drivers/net/wireless/cnss2/qmi.c
++++ b/drivers/net/wireless/cnss2/qmi.c
+@@ -104,7 +104,7 @@ void qmi_record(u8 instance_id, u16 msg_id, s8 error_msg, s8 resp_err_msg)
+ 	spin_lock(&qmi_log_spinlock);
+ 	qmi_log[qmi_history_index].instance_id = instance_id;
+ 	qmi_log[qmi_history_index].msg_id = msg_id;
+-
++	
+ 	if (error_msg < 0 || resp_err_msg != 0)
+ 		qmi_log[qmi_history_index].error_msg = error_msg;
+ 	else
+diff --git a/include/net/cnss2.h b/include/net/cnss2.h
+index 386eda5..995cc7e 100644
+--- a/include/net/cnss2.h
++++ b/include/net/cnss2.h
+@@ -223,6 +223,7 @@ extern int cnss_wlan_enable(struct device *dev,
+ extern unsigned int cnss_get_boot_timeout(struct device *dev);
+ int cnss_is_cold_boot_cal_done(struct device *dev);
+ int cnss_is_fw_ready(struct device *dev);
++bool cnss_is_dev_initialized(struct device *dev);
+ void *cnss_subsystem_get(struct device *dev, int device_id);
+ void cnss_subsystem_put(struct device *dev);
+ int cnss_pcie_rescan(void);
+-- 
+1.9.1
+

@@ -1,0 +1,231 @@
+From d3743afb1a6f5a8f5a9c935890e4587610374aed Mon Sep 17 00:00:00 2001
+From: Varadarajan Narayanan <varada@codeaurora.org>
+Date: Tue, 7 Jan 2020 12:43:28 +0530
+Subject: [PATCH 11/16] Enable QMI client sample code
+
+Signed-off-by: Varadarajan Narayanan <varada@codeaurora.org>
+---
+ samples/Kconfig                 |  8 ++++++++
+ samples/Makefile                |  2 +-
+ samples/qmi/qmi_sample_client.c | 34 +++++++++++++++++++++++++++++++---
+ 3 files changed, 40 insertions(+), 4 deletions(-)
+
+diff --git a/samples/Kconfig b/samples/Kconfig
+index a6d2a43..6b86a63c 100644
+--- a/samples/Kconfig
++++ b/samples/Kconfig
+@@ -62,6 +62,14 @@ config SAMPLE_KDB
+ 	  Build an example of how to dynamically add the hello
+ 	  command to the kdb shell.
+ 
++config SAMPLE_QMI_CLIENT
++	tristate "Build qmi client sample -- loadable modules only"
++	depends on NET
++	select QCOM_QMI_HELPERS
++	help
++	  Build an QMI client sample driver, which demonstrates how to
++	  communicate with a remote QRTR service, using QMI encoded messages.
++
+ config SAMPLE_RPMSG_CLIENT
+ 	tristate "Build rpmsg client sample -- loadable modules only"
+ 	depends on RPMSG && m
+diff --git a/samples/Makefile b/samples/Makefile
+index e17d66d..7d0221b 100644
+--- a/samples/Makefile
++++ b/samples/Makefile
+@@ -2,4 +2,4 @@
+ 
+ obj-$(CONFIG_SAMPLES)	+= kobject/ kprobes/ trace_events/ livepatch/ \
+ 			   hw_breakpoint/ kfifo/ kdb/ hidraw/ rpmsg/ seccomp/ \
+-			   configfs/ connector/ v4l/ trace_printk/ blackfin/
++			   configfs/ connector/ v4l/ trace_printk/ blackfin/ qmi/
+diff --git a/samples/qmi/qmi_sample_client.c b/samples/qmi/qmi_sample_client.c
+index d230b87..a9566e9 100644
+--- a/samples/qmi/qmi_sample_client.c
++++ b/samples/qmi/qmi_sample_client.c
+@@ -750,7 +750,8 @@ static ssize_t test_qmi_write(struct file *fp, const char __user *buf,
+ 	for (index = 1; index < sizeof(qdentry)/sizeof(struct qmi_dir); index++) {
+ 		if (!strncmp(fp->f_path.dentry->d_iname, qdentry[index].string, \
+ 					sizeof(fp->f_path.dentry->d_iname))) {
+-			kstrtoul(cmd, 0, qdentry[index].value);
++			if (kstrtoul(cmd, 0, qdentry[index].value))
++				return -EINVAL;
+ 			return count;
+ 		}
+ 	}
+@@ -780,6 +781,7 @@ static ssize_t test_qmi_write(struct file *fp, const char __user *buf,
+ 	.release = test_qmi_release,
+ };
+ 
++#define here(x)	printk("===> %s(%d): " #x ": 0x%x\n", __func__, __LINE__, (int)x)
+ static int qmi_sample_probe(struct platform_device *pdev)
+ {
+ 	struct sockaddr_qrtr *sq;
+@@ -788,12 +790,14 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 	int ret;
+ 
+ 	sample = devm_kzalloc(&pdev->dev, sizeof(*sample), GFP_KERNEL);
++here(sample);
+ 	if (!sample)
+ 		return -ENOMEM;
+ 
+ 	ret = qmi_handle_init(&sample->qmi, TEST_DATA_REQ_MAX_MSG_LEN_V01,
+ 			      NULL,
+ 			      qmi_sample_handlers);
++here(ret);
+ 	if (ret < 0)
+ 		return ret;
+ 
+@@ -802,6 +806,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 	sq = dev_get_platdata(&pdev->dev);
+ 	ret = kernel_connect(sample->qmi.sock, (struct sockaddr *)sq,
+ 			     sizeof(*sq), 0);
++here(ret);
+ 	if (ret < 0) {
+ 		pr_err("failed to connect to remote service port\n");
+ 		goto err_release_qmi_handle;
+@@ -810,6 +815,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 	snprintf(path, sizeof(path), "%d:%d", sq->sq_node, sq->sq_port);
+ 
+ 	sample->de_dir = debugfs_create_dir(path, qmi_debug_dir);
++here(IS_ERR(sample->de_dir));
+ 	if (IS_ERR(sample->de_dir)) {
+ 		ret = PTR_ERR(sample->de_dir);
+ 		goto err_release_qmi_handle;
+@@ -817,6 +823,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 
+ 	sample->de_data = debugfs_create_file("data", 0600, sample->de_dir,
+ 					      sample, &data_fops);
++here(IS_ERR(sample->de_data));
+ 	if (IS_ERR(sample->de_data)) {
+ 		ret = PTR_ERR(sample->de_data);
+ 		goto err_remove_de_dir;
+@@ -824,6 +831,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 
+ 	sample->de_ping = debugfs_create_file("ping", 0600, sample->de_dir,
+ 					      sample, &ping_fops);
++here(IS_ERR(sample->de_ping));
+ 	if (IS_ERR(sample->de_ping)) {
+ 		ret = PTR_ERR(sample->de_ping);
+ 		goto err_remove_de_data;
+@@ -832,6 +840,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 	sample->de_test = debugfs_create_file("test", 0600, sample->de_dir,
+ 					      sample, &debug_ops);
+ 
++here(IS_ERR(sample->de_test));
+ 	if (IS_ERR(sample->de_test)) {
+ 		pr_err("Failed to create debugfs entry for test\n");
+ 		goto err_remove_de_data;
+@@ -840,6 +849,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 	sample->de_nthreads = debugfs_create_file("nthreads", 0600,
+ 						  sample->de_dir, NULL,
+ 						  &debug_ops);
++here(IS_ERR(sample->de_nthreads));
+ 	if (IS_ERR(sample->de_nthreads)) {
+ 		pr_err("Failed to create debugfs entry for nthreads\n");
+ 		goto err_remove_de_test;
+@@ -849,6 +859,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 						     sample->de_dir, NULL,
+ 						     &debug_ops);
+ 
++here(IS_ERR(sample->de_niterations));
+ 	if (IS_ERR(sample->de_niterations)) {
+ 		pr_err("Failed to create debugfs entry for niterations\n");
+ 		goto err_remove_de_nthreads;
+@@ -857,6 +868,7 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 	sample->de_data_size = debugfs_create_file("data_size", 0600,
+ 						   sample->de_dir, NULL,
+ 						   &debug_ops);
++here(IS_ERR(sample->de_data_size));
+ 	if (IS_ERR(sample->de_data_size)) {
+ 		pr_err("Failed to create debugfs entry for data size\n");
+ 		goto err_remove_de_niterations;
+@@ -864,19 +876,26 @@ static int qmi_sample_probe(struct platform_device *pdev)
+ 
+ 	platform_set_drvdata(pdev, sample);
+ 
++here(0);
+ 	return 0;
+ 
+ err_remove_de_niterations:
++here(ret);
+ 	debugfs_remove(sample->de_niterations);
+ err_remove_de_nthreads:
++here(ret);
+ 	debugfs_remove(sample->de_nthreads);
+ err_remove_de_test:
++here(ret);
+ 	debugfs_remove(sample->de_test);
+ err_remove_de_data:
++here(ret);
+ 	debugfs_remove(sample->de_data);
+ err_remove_de_dir:
++here(ret);
+ 	debugfs_remove(sample->de_dir);
+ err_release_qmi_handle:
++here(ret);
+ 	qmi_handle_release(&sample->qmi);
+ 
+ 	return ret;
+@@ -952,40 +971,48 @@ static void qmi_sample_del_server(struct qmi_handle *qmi,
+ 	.del_server = qmi_sample_del_server,
+ };
+ 
+-static int qmi_sample_init(void)
++int qmi_sample_init(void)
+ {
+ 	int ret;
+ 
+ 	qmi_debug_dir = debugfs_create_dir("qmi_sample", NULL);
++here(PTR_ERR(qmi_debug_dir));
+ 	if (IS_ERR(qmi_debug_dir)) {
++here(PTR_ERR(qmi_debug_dir));
+ 		pr_err("failed to create qmi_sample dir\n");
+ 		return PTR_ERR(qmi_debug_dir);
+ 	}
+ 
+ 	ret = platform_driver_register(&qmi_sample_driver);
++here(ret);
+ 	if (ret)
+ 		goto err_remove_debug_dir;
+ 
+ 	ret = qmi_handle_init(&lookup_client, 0, &lookup_ops, NULL);
++here(ret);
+ 	if (ret < 0)
+ 		goto err_unregister_driver;
+ 
+ 	qmi_add_lookup(&lookup_client, 15, 0, 0);
+ 
++here(ret);
+ 	INIT_LIST_HEAD(&data_list);
+ 	mutex_init(&status_print_lock);
+ 
+ 	return 0;
+ 
+ err_unregister_driver:
++here(ret);
+ 	platform_driver_unregister(&qmi_sample_driver);
+ err_remove_debug_dir:
+ 	debugfs_remove(qmi_debug_dir);
++here(ret);
+ 
+ 	return ret;
+ }
++EXPORT_SYMBOL(qmi_sample_init);
+ 
+-static void qmi_sample_exit(void)
++void qmi_sample_exit(void)
+ {
+ 	struct test_qmi_data *qmi_data, *temp_qmi_data;
+ 
+@@ -1001,6 +1028,7 @@ static void qmi_sample_exit(void)
+ 	}
+ 	list_del(&data_list);
+ }
++EXPORT_SYMBOL(qmi_sample_exit);
+ 
+ module_init(qmi_sample_init);
+ module_exit(qmi_sample_exit);
+-- 
+1.9.1
+
